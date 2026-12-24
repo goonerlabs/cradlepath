@@ -50,7 +50,7 @@ test("a second migration run changes nothing, also when two servers start togeth
   const fresh = await openTestDatabase();
   try {
     const runs = await Promise.all([migrate(fresh.pool), migrate(fresh.pool)]);
-    assert.deepEqual(runs.flat(), ["001_child_record.sql", "002_sign_in.sql", "003_calendar_link.sql", "004_invitation.sql"]);
+    assert.deepEqual(runs.flat(), ["001_child_record.sql", "002_sign_in.sql", "003_calendar_link.sql", "004_invitation.sql", "005_email.sql"]);
   } finally {
     await fresh.close();
   }

@@ -5,7 +5,7 @@ import {
 } from "../record/child-records.ts";
 import type { Access, ChildDetails, RecordedDose } from "../record/child-records.ts";
 import type { AppContext } from "./app.ts";
-import { clinicDay } from "./today.ts";
+import { clinicDay } from "../schedule/clinic-time.ts";
 
 export interface ChildParams { childId: string }
 interface DoseParams extends ChildParams { doseId: string }

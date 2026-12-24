@@ -1,4 +1,5 @@
 import { showAccount, showSignIn } from "./account-pages.js";
+import { showConfirm, showReset } from "./email-pages.js";
 import { ApiError, call } from "./api.js";
 import { showChild } from "./child-page.js";
 import { showChildren, showInvitation } from "./children-pages.js";
@@ -19,6 +20,8 @@ async function build() {
     await call("GET", "/children");
     return showInvitation(id);
   }
+  if (name === "confirm") return showConfirm(id);
+  if (name === "reset") return showReset(id);
   if (name === "clinics") return showClinics();
   if (name === "account") return showAccount();
   return showChildren();

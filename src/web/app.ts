@@ -3,9 +3,11 @@ import Fastify from "fastify";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import type { ClinicList } from "../clinics/types.ts";
+import type { EmailSettings } from "../email/sender.ts";
 import type { Schedule } from "../schedule/types.ts";
 import { addAccountRoutes } from "./account-routes.ts";
 import { addCalendarRoutes } from "./calendar-routes.ts";
+import { addEmailLinkRoutes } from "./email-routes.ts";
 import { errorBody, OtherWebsite, sendError } from "./errors.ts";
 import { addFile, addPageRoutes } from "./page-routes.ts";
 import { addSignedInRoutes } from "./signed-in-routes.ts";
@@ -15,6 +17,8 @@ export interface AppContext {
   schedule: Schedule;
   clinics: ClinicList;
   now: () => Date;
+  /** Absent when no email service is set. The app then works without emails. */
+  email?: EmailSettings | undefined;
 }
 
 interface LogStream {
@@ -54,6 +58,7 @@ export async function createApp(context: AppContext, logStream: LogStream = proc
     return { status: "ok" };
   });
   addAccountRoutes(app, context);
+  addEmailLinkRoutes(app, context);
   addCalendarRoutes(app, context);
   await addPageRoutes(app);
   // The full list, so that the browser finds the nearest clinics and the server never gets the position of a family.

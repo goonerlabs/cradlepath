@@ -65,7 +65,7 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 - A parent invites the other parent with a secret that works one time, for 7 days.
 - A parent who removes a child removes it only for that parent. The last parent who does so deletes the record.
 - A parent can export all the data as JSON. To delete the account, the parent gives the password again.
-- The consent text is a draft and nothing sends an email yet. Do not put real data in it.
+- The consent text is a draft. Do not put real data in it.
 
 ## The clinic list
 
@@ -87,7 +87,26 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 - After 10 attempts for one address, the next one waits until 15 minutes after the first ones. The count starts again after a correct sign-in.
 - A wrong password and an unknown address get the same answer in about the same time.
 - Sign-up saves which consent text the parent agreed to, and when. The text in `src/account/consent.ts` is a draft.
-- Sign-up tells when an address has an account, and it does not prove that the address belongs to the parent. Both need an email with a link.
+- Sign-up tells when an address has an account. The address counts as proven only after the parent opens the link in the first email.
+
+## The emails
+
+The server sends them with [Resend](https://resend.com). Without the settings, the app works and sends nothing.
+
+| Setting | Meaning |
+|---|---|
+| `RESEND_API_KEY` | A key that can only send, for your own domain |
+| `EMAIL_FROM` | For example `CradlePath <reminders@your-domain>` |
+| `WEBSITE_URL` | The public address, with `https://`, for the links |
+
+`npm run dev` prints the emails and sends nothing.
+
+- A reminder goes out 3 days before a visit, when it is due and when it is late, from 07:00 to 20:00 in Nigeria.
+- It goes only to a proven address. A parent can stop it on the page Account.
+- A reminder goes out one time. A failed one is tried again after 10 minutes with the same key, and Resend sends one key one time in 24 hours.
+- The email has the name of the child and the date. It does not have the vaccines.
+- A link to prove the address works for 3 days, and a link for a new password for 1 hour. Each works one time.
+- A new password ends all sessions. The answer to a request does not tell if the address has an account.
 
 ## The web server
 
@@ -100,6 +119,11 @@ and JavaScript with checked types, no build step. Open `http://localhost:3000`. 
 | `GET /api/consent` | The text to agree to, and its version |
 | `POST /api/account` | Sign up: `email`, `password`, `consentVersion` |
 | `POST` / `DELETE /api/session` | Sign in / sign out |
+| `POST /api/password-reset` | Ask for a link: `email` |
+| `POST /api/password-reset/finish` | Set the password: `token`, `password` |
+| `POST /api/email-proof` | Send the link that proves the address again |
+| `POST /api/email-proof/finish` | Prove the address: `token` |
+| `PUT /api/account/reminders` | Start / stop the reminders: `reminderEmails` |
 | `GET` / `POST /api/children` | List / add: `label`, `birthDate`, `sex`, `regionalSeries` |
 | `GET` / `PUT /api/children/:childId` | Read / change the details |
 | `GET /api/children/:childId/plan` | The plan for today, by the day in Nigeria |
@@ -123,7 +147,8 @@ and JavaScript with checked types, no build step. Open `http://localhost:3000`. 
 
 ## Limits
 
-- Some calendar apps ignore the reminders in a file from a link. The app needs its own reminders too.
+- Some calendar apps ignore the reminders in a file from a link. The emails do not depend on them.
+- No real email was sent yet, because the domain is not chosen.
 - Ages come from the NPHCDA immunization FHIR guide 0.9.0, a community draft. Gaps come from WHO Table 3 (December 2026).
 - Vitamin A is not in the data, because no source for its gap was read.
 - The live vaccine gap uses doses that were given. It does not compare two doses that are both in the future.

@@ -1,4 +1,5 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
+import { LinkNotFound } from "../account/email-link.ts";
 import { ATTEMPT_WINDOW_MINUTES, EmailInUse, TooManyAttempts, WrongSignIn } from "../account/sign-in.ts";
 import { InvalidInput } from "../invalid-input.ts";
 import { ChildNotFound } from "../record/child-records.ts";
@@ -18,6 +19,13 @@ export class OtherWebsite extends Error {
   }
 }
 
+export class EmailOff extends Error {
+  constructor() {
+    super("CradlePath cannot send emails now");
+    this.name = "EmailOff";
+  }
+}
+
 const STATUS_BY_ERROR = new Map<unknown, number>([
   [InvalidInput, 400],
   [NotSignedIn, 401],
@@ -25,8 +33,10 @@ const STATUS_BY_ERROR = new Map<unknown, number>([
   [OtherWebsite, 403],
   [ChildNotFound, 404],
   [InvitationNotFound, 404],
+  [LinkNotFound, 404],
   [EmailInUse, 409],
   [TooManyAttempts, 429],
+  [EmailOff, 503],
 ]);
 
 export function sendError(error: FastifyError, request: FastifyRequest, reply: FastifyReply): FastifyReply {

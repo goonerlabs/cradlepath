@@ -4,6 +4,7 @@ import { findSignedInParent } from "../account/sign-in.ts";
 import { PASSWORD_ROUTE } from "./account-routes.ts";
 import type { AppContext } from "./app.ts";
 import { addChildRoutes } from "./child-routes.ts";
+import { addEmailSettingRoutes } from "./email-routes.ts";
 import { NotSignedIn } from "./errors.ts";
 import { addFamilyRoutes } from "./family-routes.ts";
 import { endedSessionCookie, readSessionToken } from "./session-cookie.ts";
@@ -30,6 +31,7 @@ export async function addSignedInRoutes(app: FastifyInstance, context: AppContex
 
   addChildRoutes(app, context);
   addFamilyRoutes(app, context);
+  addEmailSettingRoutes(app, context);
 
   app.get("/api/export", async (request, reply) => {
     reply.header("content-disposition", 'attachment; filename="cradlepath-export.json"');

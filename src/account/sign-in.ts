@@ -120,9 +120,9 @@ export async function startSession(pool: Pool, { parentId, now }: { parentId: st
   return { token, expiresAt };
 }
 
-function cleanEmail(value: string): string {
+export function cleanEmail(value: string): string {
   const email = value.trim().toLowerCase();
-  // Only a check for a typing mistake. An email with a link is the real proof, and it comes later.
+  // Only a check for a typing mistake. The link in the first email is the real proof.
   if (email.length > MAX_EMAIL || !/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u.test(email)) throw new InvalidInput("email is not an email address");
   return email;
 }

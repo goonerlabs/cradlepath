@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { CONSENT } from "../account/consent.ts";
+import { sendConfirmLink } from "../account/email-link.ts";
 import { signIn, signOut, signUp, startSession } from "../account/sign-in.ts";
 import type { AppContext } from "./app.ts";
 import { endedSessionCookie, readSessionToken, sessionCookie } from "./session-cookie.ts";
@@ -17,12 +18,14 @@ const signUpBody = {
 
 interface SignInBody { email: string; password: string }
 
-export function addAccountRoutes(app: FastifyInstance, { pool, now }: AppContext): void {
+export function addAccountRoutes(app: FastifyInstance, { pool, now, email }: AppContext): void {
   app.get("/api/consent", async () => CONSENT);
 
   app.post<{ Body: SignInBody & { consentVersion: string } }>("/api/account", { ...PASSWORD_ROUTE, schema: { body: signUpBody } }, async (request, reply) => {
     const parentId = await signUp(pool, { ...request.body, now: now() });
     const session = await startSession(pool, { parentId, now: now() });
+    // The account works without the email, so a slow or broken email service does not stop the sign-up.
+    if (email) sendConfirmLink({ pool, email, now: now() }, parentId).catch((error: Error) => request.log.error({ stack: error.stack }, "the confirm link was not sent"));
     return reply.code(201).header("set-cookie", sessionCookie(session)).send({ expiresAt: session.expiresAt });
   });
 

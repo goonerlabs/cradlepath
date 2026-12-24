@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { openCalendarLink } from "../calendar/calendar-link.ts";
 import type { AppContext } from "./app.ts";
 import { errorBody } from "./errors.ts";
-import { clinicDay } from "./today.ts";
+import { clinicDay } from "../schedule/clinic-time.ts";
 
 /** The address that a calendar app reads. An app cannot sign in, so the token in the address is the key. */
 export function addCalendarRoutes(app: FastifyInstance, context: AppContext): void {

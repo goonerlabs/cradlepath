@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 import type { FastifyInstance, InjectOptions } from "fastify";
 import { CONSENT } from "../../src/account/consent.ts";
 import { loadClinics } from "../../src/clinics/load.ts";
 import { migrate } from "../../src/database/migrate.ts";
+import type { Email } from "../../src/email/sender.ts";
 import { loadNigeriaSchedule } from "../../src/schedule/load.ts";
 import { createApp } from "../../src/web/app.ts";
 import type { AppContext } from "../../src/web/app.ts";
@@ -98,6 +100,7 @@ test("each child route asks for a sign-in", async () => {
     ["POST", `${child}/doses`], ["PUT", `${child}/doses/bcg`], ["DELETE", `${child}/doses/bcg`],
     ["GET", `${child}/calendar-link`], ["POST", `${child}/calendar-link`], ["DELETE", `${child}/calendar-link`],
     ["POST", `${child}/invitation`], ["POST", "/api/invitations/accept"], ["DELETE", child], ["GET", "/api/export"], ["DELETE", "/api/account"],
+    ["POST", "/api/email-proof"], ["PUT", "/api/account/reminders"],
   ];
   for (const cookie of ["", "__Host-session=", "__Host-session=wrong"]) {
     for (const [method, url] of routes) {
@@ -276,6 +279,57 @@ test("an account is deleted only with the password, and a shared child stays wit
   assert.equal((await second("GET", shared)).status, 200);
   const { rows } = await database.pool.query("SELECT 1 FROM parent WHERE email = $1 UNION ALL SELECT 1 FROM sign_in_attempt WHERE email_hash = sha256($1::text::bytea)", [email]);
   assert.equal(rows.length, 0);
+});
+
+test("a parent confirms the address and chooses a new password with the links from the emails", async () => {
+  const outbox: Email[] = [];
+  const withEmail = await createApp({ ...context, email: { websiteUrl: "https://example.com", send: async (message) => void outbox.push(message) } }, { write: () => undefined });
+  const post = (url: string, payload: object) => withEmail.inject({ method: "POST", url, payload });
+  // The server does not wait for an email, so the test does.
+  const nextToken = async (count: number): Promise<string> => {
+    for (let tries = 0; outbox.length < count && tries < 100; tries += 1) await setTimeout(20);
+    return /#\/\w+\/([\w-]+)/.exec(outbox[count - 1]?.text ?? "")?.[1] ?? "no email";
+  };
+  try {
+    const address = "links@example.com";
+    const cookie = cookieOf(await post("/api/account", { email: address, password: PASSWORD, consentVersion: CONSENT.version }));
+    assert.equal((await post("/api/email-proof/finish", { token: await nextToken(1) })).statusCode, 204);
+    assert.equal((await withEmail.inject({ method: "PUT", url: "/api/account/reminders", headers: { cookie }, payload: { reminderEmails: false } })).statusCode, 204);
+    const { account } = (await withEmail.inject({ url: "/api/export", headers: { cookie } })).json();
+    assert.deepEqual([account.emailConfirmedAt, account.reminderEmails], [now.toISOString(), false]);
+
+    const answers = [await post("/api/password-reset", { email: address }), await post("/api/password-reset", { email: "nobody@example.com" })];
+    assert.deepEqual(answers.map((answer) => [answer.statusCode, answer.body]), [[202, "{}"], [202, "{}"]]);
+    const token = await nextToken(2);
+    assert.equal((await post("/api/password-reset/finish", { token, password: "another horse 2" })).statusCode, 204);
+    assert.equal((await post("/api/session", { email: address, password: "another horse 2" })).statusCode, 201);
+    assert.equal((await post("/api/password-reset/finish", { token, password: "another horse 3" })).statusCode, 404);
+    assert.equal(outbox.length, 2);
+  } finally {
+    await withEmail.close();
+  }
+});
+
+test("without an email service the sign-up works, and a request for an email says that it cannot go out", async () => {
+  const send = await newParent();
+  for (const [url, body] of [["/api/email-proof", undefined], ["/api/password-reset", { email: "a@example.com" }]] as const) {
+    const answer = await send("POST", url, body);
+    assert.deepEqual([answer.status, answer.body.error.code], [503, "EmailOff"], url);
+  }
+});
+
+test("an email service that fails does not stop the sign-up, and the log has no address", async () => {
+  const lines: string[] = [];
+  const failing = await createApp({ ...context, email: { websiteUrl: "https://example.com", send: async () => { throw new Error("The email service answered 500"); } } }, { write: (line) => void lines.push(line) });
+  try {
+    const answer = await failing.inject({ method: "POST", url: "/api/account", payload: { email: "failing@example.com", password: PASSWORD, consentVersion: CONSENT.version } });
+    assert.equal(answer.statusCode, 201);
+    for (let tries = 0; !lines.some((line) => line.includes("not sent")) && tries < 100; tries += 1) await setTimeout(20);
+    assert.ok(lines.some((line) => line.includes("the confirm link was not sent")));
+    assert.doesNotMatch(lines.join(""), /failing@example\.com/);
+  } finally {
+    await failing.close();
+  }
 });
 
 test("today is the day in Nigeria", async () => {
