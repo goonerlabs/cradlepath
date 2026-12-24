@@ -1,4 +1,5 @@
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { InvalidInput } from "../invalid-input.ts";
 
 const MIN_LENGTH = 12;
 const MAX_LENGTH = 128;
@@ -14,8 +15,8 @@ type Cost = typeof COST;
 /** The cost is part of the saved text, so a later change of COST does not break the old passwords. */
 export async function hashPassword(password: string): Promise<string> {
   const { length } = [...password];
-  if (length < MIN_LENGTH) throw new RangeError(`password must have at least ${MIN_LENGTH} characters`);
-  if (length > MAX_LENGTH) throw new RangeError(`password has more than ${MAX_LENGTH} characters`);
+  if (length < MIN_LENGTH) throw new InvalidInput(`password must have at least ${MIN_LENGTH} characters`);
+  if (length > MAX_LENGTH) throw new InvalidInput(`password has more than ${MAX_LENGTH} characters`);
   const salt = randomBytes(SALT_BYTES);
   const key = await deriveKey(password, salt, COST);
   return ["scrypt", COST.N, COST.r, COST.p, salt.toString("base64"), key.toString("base64")].join("$");

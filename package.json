@@ -5,9 +5,13 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "start": "node src/server.ts",
+    "dev": "DATABASE_URL=postgres://cradlepath:cradlepath@127.0.0.1:5445/cradlepath_test node --watch src/server.ts",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "test": "node --test 'test/*.test.ts'",
@@ -16,6 +20,14 @@
     "example": "node src/example.ts",
     "example:calendar": "node src/example.ts --calendar"
   },
-  "dependencies": { "pg": "8.23.1" },
-  "devDependencies": { "@types/node": "22.20.7", "@types/pg": "8.23.1", "typescript": "6.0.3" }
+  "dependencies": {
+    "@fastify/rate-limit": "11.3.0",
+    "fastify": "5.12.8",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3"
+  }
 }

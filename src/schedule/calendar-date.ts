@@ -1,3 +1,5 @@
+import { InvalidInput } from "../invalid-input.ts";
+
 /** A day with no time and no time zone, as YYYY-MM-DD. Two such strings compare correctly with < and >. */
 export type CalendarDate = string;
 
@@ -9,7 +11,7 @@ const MS_PER_DAY = 86_400_000;
 export function parseCalendarDate(value: string, field: string): CalendarDate {
   const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : undefined;
   if (!parsed || Number.isNaN(parsed.getTime()) || format(parsed) !== value) {
-    throw new RangeError(`${field} must be a real date as YYYY-MM-DD, got "${value}"`);
+    throw new InvalidInput(`${field} must be a real date as YYYY-MM-DD, got "${value}"`);
   }
   return value;
 }

@@ -1,3 +1,4 @@
+import { InvalidInput } from "../invalid-input.ts";
 import { addDays, addDuration, daysBetween, latest, parseCalendarDate } from "./calendar-date.ts";
 import type { CalendarDate, Duration } from "./calendar-date.ts";
 import type { Child, DoseRule, Plan, PlannedDose, Schedule, SeriesRule, SpacingRule } from "./types.ts";
@@ -27,21 +28,21 @@ export function planDoses(input: PlanInput): Plan {
 function readGivenDates({ child, schedule, today }: PlanInput): Map<string, CalendarDate> {
   parseCalendarDate(today, "today");
   parseCalendarDate(child.birthDate, "birthDate");
-  if (child.birthDate > today) throw new RangeError("birthDate is in the future");
+  if (child.birthDate > today) throw new InvalidInput("birthDate is in the future");
 
   const knownIds = new Set(schedule.series.flatMap((series) => series.doses.map((dose) => dose.id)));
   const seriesIds = new Set(schedule.series.map((series) => series.id));
   for (const id of child.regionalSeries ?? []) {
-    if (!seriesIds.has(id)) throw new RangeError(`Unknown series "${id}"`);
+    if (!seriesIds.has(id)) throw new InvalidInput(`Unknown series "${id}"`);
   }
 
   const dates = new Map<string, CalendarDate>();
   for (const { doseId, date } of child.given) {
     parseCalendarDate(date, doseId);
-    if (!knownIds.has(doseId)) throw new RangeError(`Unknown dose "${doseId}"`);
-    if (dates.has(doseId)) throw new RangeError(`${doseId} is recorded two times`);
-    if (date < child.birthDate) throw new RangeError(`${doseId} is before the birth date`);
-    if (date > today) throw new RangeError(`${doseId} is in the future`);
+    if (!knownIds.has(doseId)) throw new InvalidInput(`Unknown dose "${doseId}"`);
+    if (dates.has(doseId)) throw new InvalidInput(`${doseId} is recorded two times`);
+    if (date < child.birthDate) throw new InvalidInput(`${doseId} is before the birth date`);
+    if (date > today) throw new InvalidInput(`${doseId} is in the future`);
     dates.set(doseId, date);
   }
   return dates;

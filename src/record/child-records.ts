@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { inTransaction } from "../database/transaction.ts";
+import { InvalidInput } from "../invalid-input.ts";
 import type { CalendarDate } from "../schedule/calendar-date.ts";
 import { planDoses } from "../schedule/plan.ts";
 import type { Child, GivenDose, Plan, Schedule } from "../schedule/types.ts";
@@ -75,6 +76,14 @@ export async function addChild({ pool, schedule }: Context, input: { parentId: s
     await client.query("INSERT INTO child_parent (child_id, parent_id) VALUES ($1, $2)", [id, input.parentId]);
   });
   return id;
+}
+
+export async function listChildren({ pool }: Pick<Context, "pool">, parentId: string): Promise<{ id: string; label: string }[]> {
+  const { rows } = await pool.query<{ id: string; label: string }>(
+    "SELECT id, label FROM child JOIN child_parent ON child_id = child.id WHERE parent_id = $1 ORDER BY created_at, id",
+    [parentId],
+  );
+  return rows;
 }
 
 export async function readChild({ pool }: Pick<Context, "pool">, access: Access): Promise<ChildRecord> {
@@ -178,7 +187,7 @@ async function loadChild(client: PoolClient, { parentId, childId }: Access, purp
 
 function withoutDose(record: ChildRecord, doseId: string): RecordedDose[] {
   const others = record.given.filter((dose) => dose.doseId !== doseId);
-  if (others.length === record.given.length) throw new RangeError(`${doseId} is not on the record`);
+  if (others.length === record.given.length) throw new InvalidInput(`${doseId} is not on the record`);
   return others;
 }
 
@@ -188,8 +197,8 @@ function doseValues({ childId, parentId }: Access, dose: RecordedDose): (string 
 
 function cleanDetails(details: ChildDetails): ChildDetails & { regionalSeries: string[] } {
   const label = cleanText(details.label, { field: "label", max: MAX_LABEL });
-  if (!label) throw new RangeError("label is empty");
-  if (details.sex !== undefined && details.sex !== "girl" && details.sex !== "boy") throw new RangeError("sex must be girl or boy");
+  if (!label) throw new InvalidInput("label is empty");
+  if (details.sex !== undefined && details.sex !== "girl" && details.sex !== "boy") throw new InvalidInput("sex must be girl or boy");
   return {
     label,
     birthDate: details.birthDate,
@@ -206,6 +215,6 @@ function cleanDose(dose: RecordedDose): RecordedDose {
 
 function cleanText(text: string, { field, max }: { field: string; max: number }): string {
   const cleaned = text.replace(/\p{Cc}+/gu, " ").trim();
-  if (cleaned.length > max) throw new RangeError(`${field} has more than ${max} characters`);
+  if (cleaned.length > max) throw new InvalidInput(`${field} has more than ${max} characters`);
   return cleaned;
 }

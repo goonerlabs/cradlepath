@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { inTransaction } from "../database/transaction.ts";
+import { InvalidInput } from "../invalid-input.ts";
 import { CONSENT } from "./consent.ts";
 import { hashPassword, isPassword } from "./password.ts";
 
@@ -36,7 +37,7 @@ const MAX_EMAIL = 254;
 const TOKEN_BYTES = 32;
 const SESSION_DAYS = 30;
 const MAX_ATTEMPTS = 10;
-const ATTEMPT_WINDOW_MINUTES = 15;
+export const ATTEMPT_WINDOW_MINUTES = 15;
 const MS_PER_MINUTE = 60_000;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 
@@ -46,7 +47,7 @@ const unusedHash = hashPassword(randomBytes(TOKEN_BYTES).toString("base64"));
 /** Makes an account. `consentVersion` is the version of the text that the parent saw and agreed to. */
 export async function signUp(pool: Pool, input: { email: string; password: string; consentVersion: string; now: Date }): Promise<string> {
   const email = cleanEmail(input.email);
-  if (input.consentVersion !== CONSENT.version) throw new RangeError(`consentVersion must be "${CONSENT.version}"`);
+  if (input.consentVersion !== CONSENT.version) throw new InvalidInput(`consentVersion must be "${CONSENT.version}"`);
   const passwordHash = await hashPassword(input.password);
   const id = randomUUID();
   const { rowCount } = await pool.query(
@@ -103,7 +104,7 @@ async function reserveAttempt(pool: Pool, { email, now }: { email: string; now: 
   if (!allowed) throw new TooManyAttempts();
 }
 
-async function startSession(pool: Pool, { parentId, now }: { parentId: string; now: Date }): Promise<Session> {
+export async function startSession(pool: Pool, { parentId, now }: { parentId: string; now: Date }): Promise<Session> {
   const token = randomBytes(TOKEN_BYTES).toString("base64url");
   const expiresAt = new Date(now.getTime() + SESSION_DAYS * MS_PER_DAY);
   await pool.query("DELETE FROM session WHERE expires_at <= $1", [now]);
@@ -114,7 +115,7 @@ async function startSession(pool: Pool, { parentId, now }: { parentId: string; n
 function cleanEmail(value: string): string {
   const email = value.trim().toLowerCase();
   // Only a check for a typing mistake. An email with a link is the real proof, and it comes later.
-  if (email.length > MAX_EMAIL || !/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u.test(email)) throw new RangeError("email is not an email address");
+  if (email.length > MAX_EMAIL || !/^[^\s@\p{Cc}]+@[^\s@\p{Cc}]+\.[^\s@\p{Cc}]+$/u.test(email)) throw new InvalidInput("email is not an email address");
   return email;
 }
 

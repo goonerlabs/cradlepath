@@ -19,7 +19,7 @@ npm run --silent example:calendar > plan.ics
 npm run typecheck && npm run coverage
 ```
 
-It needs Node.js 22.18 or later. The schedule and the calendar file use no packages. The child record uses PostgreSQL and `pg`.
+It needs Node.js 22.18 or later. The schedule and the calendar file use no packages. The child record uses PostgreSQL and `pg`, and the web server uses Fastify.
 The database tests need Docker: run `npm run db:up` first, and `npm run db:down` after.
 
 | Status | Meaning |
@@ -60,7 +60,7 @@ The database tests need Docker: run `npm run db:up` first, and `npm run db:down`
 
 ## Sign-in
 
-`src/account/sign-in.ts` makes accounts and sessions. It is not a website yet: no route or cookie uses it.
+`src/account/sign-in.ts` makes accounts and sessions.
 
 - A password has 12 to 128 characters and is kept as a scrypt hash. The database also keeps only a hash of each session token.
 - A session stops after 30 days, or when the parent signs out.
@@ -68,6 +68,29 @@ The database tests need Docker: run `npm run db:up` first, and `npm run db:down`
 - A wrong password and an unknown address get the same answer in about the same time.
 - Sign-up saves which consent text the parent agreed to, and when. The text in `src/account/consent.ts` is a draft.
 - Sign-up tells when an address has an account, and it does not prove that the address belongs to the parent. Both need an email with a link.
+
+## The web server
+
+`npm run db:up && npm run dev` starts it on port 3000 with the test database. For another database, set `DATABASE_URL` and run
+`npm start`. It answers with JSON. There are no pages yet.
+
+| Address | What it does |
+|---|---|
+| `GET /api/consent` | The text to agree to, and its version |
+| `POST /api/account` | Sign up: `email`, `password`, `consentVersion` |
+| `POST` / `DELETE /api/session` | Sign in / sign out |
+| `GET` / `POST /api/children` | List / add: `label`, `birthDate`, `sex`, `regionalSeries` |
+| `GET` / `PUT /api/children/:childId` | Read / change the details |
+| `GET /api/children/:childId/plan` | The plan for today, by the day in Nigeria |
+| `POST /api/children/:childId/doses` | Record a dose: `doseId`, `date`, `place`, `batchNumber` |
+| `PUT` / `DELETE /api/children/:childId/doses/:doseId` | Correct / remove a dose |
+| `GET /api/health` | Tells if the server and the database work |
+
+- The session is in a cookie that scripts and other websites cannot use. It needs HTTPS, except on your own computer.
+- A change that comes from another website is refused.
+- One address can ask for 20 password checks and 300 answers in a minute. The count is in memory, so it is for one server only.
+- An error on the server side goes to the log without the values of the row.
+- Put it behind a proxy on the same computer that gives HTTPS and sends `Host` and `X-Forwarded-For`.
 
 ## Limits
 
