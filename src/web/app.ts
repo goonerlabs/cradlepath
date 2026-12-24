@@ -6,6 +6,7 @@ import type { Schedule } from "../schedule/types.ts";
 import { addAccountRoutes } from "./account-routes.ts";
 import { addCalendarRoutes } from "./calendar-routes.ts";
 import { errorBody, OtherWebsite, sendError } from "./errors.ts";
+import { addPageRoutes } from "./page-routes.ts";
 import { addSignedInRoutes } from "./signed-in-routes.ts";
 
 export interface AppContext {
@@ -52,6 +53,7 @@ export async function createApp(context: AppContext, logStream: LogStream = proc
   });
   addAccountRoutes(app, context);
   addCalendarRoutes(app, context);
+  await addPageRoutes(app);
   await app.register(addSignedInRoutes, context);
   return app;
 }

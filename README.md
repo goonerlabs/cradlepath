@@ -81,7 +81,8 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 ## The web server
 
 `npm run db:up && npm run dev` starts it on port 3000 with the test database. For another database, set `DATABASE_URL` and run
-`npm start`. It answers with JSON. There are no pages yet.
+`npm start`. The pages are in `public/`: plain HTML, CSS
+and JavaScript with checked types, no build step. Open `http://localhost:3000`. The addresses below answer with JSON.
 
 | Address | What it does |
 |---|---|

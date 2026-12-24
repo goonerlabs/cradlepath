@@ -9,7 +9,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p public",
     "start": "node src/server.ts",
     "dev": "DATABASE_URL=postgres://cradlepath:cradlepath@127.0.0.1:5445/cradlepath_test node --watch src/server.ts",
     "db:up": "docker compose up -d --wait",

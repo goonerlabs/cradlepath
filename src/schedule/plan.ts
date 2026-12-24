@@ -154,7 +154,7 @@ function askClinic(context: SeriesContext, dose: DoseRule, reason: string, sourc
 function baseOf({ series, schedule }: SeriesContext, dose: DoseRule, extraSources: string[] = []) {
   const sources = [...new Set([dose.ageSource, ...(dose.gapSource ? [dose.gapSource] : []), ...extraSources])];
   const confirmed = sources.every((id) => schedule.sources[id]?.official === true);
-  return { doseId: dose.id, seriesId: series.id, label: dose.label, sources, confirmed };
+  return { doseId: dose.id, seriesId: series.id, label: dose.label, protectsAgainst: series.protectsAgainst, sources, confirmed };
 }
 
 function findNextVisit(doses: PlannedDose[], today: CalendarDate): Plan["nextVisit"] {

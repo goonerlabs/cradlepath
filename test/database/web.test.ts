@@ -334,6 +334,21 @@ test("an error on our side tells the visitor nothing, and the log has no private
   for (const text of [secret, PASSWORD, "__Host-session"]) assert.equal(log.includes(text), false, text);
 });
 
+test("the pages open without a sign-in, run only our own files, and are not sent again when they are the same", async () => {
+  const page = await request({ method: "GET", url: "/" });
+  assert.match(page.body, /<title>CradlePath<\/title>/);
+  assert.match(String(page.headers["content-security-policy"]), /script-src 'self'.*frame-ancestors 'none'/);
+  const files = [...String(page.body).matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(([, url]) => String(url));
+  assert.ok(files.includes("/app/main.js"));
+  for (const url of files) assert.equal((await request({ method: "GET", url })).status, 200, url);
+
+  const again = await request({ method: "GET", url: "/", headers: { "if-none-match": String(page.headers.etag) } });
+  assert.deepEqual([again.status, again.body], [304, ""]);
+  for (const url of ["/tsconfig.json", "/app/../tsconfig.json", "/app/%2e%2e/tsconfig.json", "/package.json"]) {
+    assert.equal((await request({ method: "GET", url })).status, 404, url);
+  }
+});
+
 test("each answer has the safety headers, also an error", async () => {
   for (const url of ["/api/health", "/api/children", "/nothing"]) {
     const { headers } = await request({ method: "GET", url });

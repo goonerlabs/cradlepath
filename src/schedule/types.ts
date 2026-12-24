@@ -73,6 +73,7 @@ export interface PlannedDose {
   doseId: string;
   seriesId: string;
   label: string;
+  protectsAgainst: string;
   status: DoseStatus;
   /** The day it was given, or the first day on which it is due. Absent only for "ask-clinic". */
   date?: CalendarDate;

@@ -1,0 +1,85 @@
+/* The card is the paper vaccine card: yellow stock, blue pen, purple clinic stamp. Everything around it stays plain. */
+:root {
+  --paper: #ffffff;
+  --card: #fff3b8;
+  --card-line: #dcc765;
+  --pen: #1e2f86;
+  --stamp: #86248a;
+  --late: #b01e1e;
+  --text: #20243a;
+  --quiet: #565b73;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 1.0625rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+.top, main, footer { max-width: 42rem; margin-inline: auto; padding-inline: 1rem; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem 1rem; padding-block: .75rem; }
+.top nav { display: flex; gap: 1rem; }
+.brand { font-weight: 800; font-size: 1.125rem; text-decoration: none; }
+main { padding-block: 1rem 2rem; outline: none; }
+footer { padding-block: 1rem 2rem; color: var(--quiet); font-size: .9375rem; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 .5rem; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font-size: 1.25rem; line-height: 1.3; margin: 0 0 .5rem; }
+p { margin: 0 0 1rem; }
+a { color: var(--pen); }
+section { margin-top: 2.25rem; }
+.quiet { color: var(--quiet); }
+.pre { white-space: pre-line; }
+
+button, .button {
+  display: inline-block; min-height: 3rem; padding: .625rem 1.125rem; border: 2px solid var(--pen); border-radius: .5rem;
+  background: var(--pen); color: #fff; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+}
+button.second, .button.second { background: transparent; color: var(--pen); }
+button.danger { background: transparent; border-color: var(--late); color: var(--late); }
+button.link { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--pen); font-weight: 400; text-decoration: underline; }
+button:disabled { opacity: .55; cursor: wait; }
+:focus-visible { outline: 3px solid var(--stamp); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+
+form { display: grid; gap: 1rem; }
+form > *, fieldset { min-width: 0; }
+label.field { display: grid; gap: .25rem; font-weight: 600; }
+.hint { font-weight: 400; color: var(--quiet); font-size: .9375rem; }
+input:not([type=checkbox], [type=radio]) { width: 100%; min-height: 3rem; padding: .5rem .75rem; border: 1px solid #777c95; border-radius: .5rem; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+fieldset { margin: 0; padding: 0; border: 0; }
+legend { padding: 0 0 .25rem; font-weight: 600; }
+.choice { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; }
+.choice input { flex: none; width: 1.375rem; height: 1.375rem; accent-color: var(--pen); }
+.error { margin: 0; color: var(--late); font-weight: 600; }
+.error:empty { display: none; }
+
+.next { padding: 1.25rem; border-radius: .75rem; background: var(--pen); color: #fff; }
+.next .date { font-size: 1.875rem; font-weight: 800; line-height: 1.15; }
+.next ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+.next button { border-color: #fff; background: #fff; color: var(--pen); }
+
+.card { background: var(--card); border: 1px solid var(--card-line); border-radius: .25rem; padding: .25rem 1rem; }
+.visit { padding-block: 1rem .25rem; }
+.visit + .visit { border-top: 2px solid var(--pen); }
+.visit-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; color: var(--pen); }
+.visit-head h3 { margin: 0; font-size: 1.125rem; }
+.visit ul { margin: .25rem 0 0; padding: 0; list-style: none; }
+.visit li { border-top: 1px solid var(--card-line); }
+.dose { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 3.25rem; padding: .5rem 0; border: 0; border-radius: 0; background: none; color: inherit; font-weight: 400; text-align: left; }
+.dose strong { display: block; }
+.dose .hint { display: block; line-height: 1.35; }
+.mark { flex: none; font-weight: 700; color: var(--pen); }
+.mark.late { color: var(--late); }
+.mark.given { padding: .125rem .5rem; border: 2px solid var(--stamp); border-radius: .25rem; color: var(--stamp); transform: rotate(-5deg); mix-blend-mode: multiply; }
+
+.card + .hint { margin-top: .75rem; }
+
+.children { margin: 1rem 0; padding: 0; list-style: none; }
+.children a { display: block; padding: 1rem; border: 1px solid var(--card-line); border-radius: .25rem; background: var(--card); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.children li + li { margin-top: .5rem; }
+
+dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 0; border-radius: .75rem; color: inherit; }
+dialog::backdrop { background: rgb(20 24 58 / .55); }
+.secret { overflow-wrap: anywhere; user-select: all; padding: .75rem; border: 1px dashed var(--pen); border-radius: .25rem; }
+
+@media print {
+  .top nav, .next, .actions, .visit-head button, section:not(.print) { display: none; }
+  .card { border: 0; }
+  .visit { break-inside: avoid; }
+}
