@@ -20,13 +20,16 @@ export async function addPageRoutes(app: FastifyInstance): Promise<void> {
     ...scripts.map((name) => ({ url: `/app/${name}`, file: `app/${name}`, type: SCRIPT })),
   ];
   for (const { url, file, type } of files) {
-    const content = await readFile(new URL(file, FOLDER));
-    const etag = `"${createHash("sha256").update(content).digest("base64url")}"`;
-    app.get(url, async (request, reply) => {
-      // The browser keeps the file, but asks each time if it is still the newest one.
-      reply.headers({ etag, "cache-control": "no-cache", "content-security-policy": PAGE_POLICY });
-      if (request.headers["if-none-match"] === etag) return reply.code(304).send();
-      return reply.type(type).send(content);
-    });
+    addFile(app, { url, type, content: await readFile(new URL(file, FOLDER)) });
   }
+}
+
+/** Content that is the same for each visitor. The browser keeps it, but asks each time if it is still the newest one. */
+export function addFile(app: FastifyInstance, { url, type, content }: { url: string; type: string; content: Buffer | string }): void {
+  const etag = `"${createHash("sha256").update(content).digest("base64url")}"`;
+  app.get(url, async (request, reply) => {
+    reply.headers({ etag, "cache-control": "no-cache", "content-security-policy": PAGE_POLICY });
+    if (request.headers["if-none-match"] === etag) return reply.code(304).send();
+    return reply.type(type).send(content);
+  });
 }

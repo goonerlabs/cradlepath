@@ -2,16 +2,18 @@ import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
+import type { ClinicList } from "../clinics/types.ts";
 import type { Schedule } from "../schedule/types.ts";
 import { addAccountRoutes } from "./account-routes.ts";
 import { addCalendarRoutes } from "./calendar-routes.ts";
 import { errorBody, OtherWebsite, sendError } from "./errors.ts";
-import { addPageRoutes } from "./page-routes.ts";
+import { addFile, addPageRoutes } from "./page-routes.ts";
 import { addSignedInRoutes } from "./signed-in-routes.ts";
 
 export interface AppContext {
   pool: Pool;
   schedule: Schedule;
+  clinics: ClinicList;
   now: () => Date;
 }
 
@@ -54,6 +56,8 @@ export async function createApp(context: AppContext, logStream: LogStream = proc
   addAccountRoutes(app, context);
   addCalendarRoutes(app, context);
   await addPageRoutes(app);
+  // The full list, so that the browser finds the nearest clinics and the server never gets the position of a family.
+  addFile(app, { url: "/api/clinics", type: "application/json; charset=utf-8", content: JSON.stringify(context.clinics) });
   await app.register(addSignedInRoutes, context);
   return app;
 }

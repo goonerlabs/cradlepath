@@ -2,6 +2,7 @@ import { showAccount, showSignIn } from "./account-pages.js";
 import { ApiError, call } from "./api.js";
 import { showChild } from "./child-page.js";
 import { showChildren, showInvitation } from "./children-pages.js";
+import { showClinics } from "./clinics-page.js";
 import { el } from "./dom.js";
 
 const page = /** @type {HTMLElement} */ (document.getElementById("page"));
@@ -18,6 +19,7 @@ async function build() {
     await call("GET", "/children");
     return showInvitation(id);
   }
+  if (name === "clinics") return showClinics();
   if (name === "account") return showAccount();
   return showChildren();
 }
@@ -34,7 +36,8 @@ async function open() {
     content = signedIn ? showProblem(problem) : await showSignIn({ invited: location.hash.startsWith("#/invite/"), onDone: open }).catch(showProblem);
   }
   if (turn !== opened) return;
-  topLinks.replaceChildren(...(signedIn ? [el("a", { href: "#/" }, "Children"), el("a", { href: "#/account" }, "Account")] : []));
+  const link = (/** @type {string} */ href, /** @type {string} */ text) => el("a", { href }, text);
+  topLinks.replaceChildren(link("#/clinics", "Clinics"), ...(signedIn ? [link("#/", "Children"), link("#/account", "Account")] : [link("#/", "Sign in")]));
   page.replaceChildren(...content);
 }
 

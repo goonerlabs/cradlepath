@@ -3,7 +3,7 @@
     "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
     "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "allowImportingTsExtensions": true,
-    "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true, "types": ["node"]
+    "resolveJsonModule": true, "allowJs": true, "skipLibCheck": true, "noEmit": true, "types": ["node"]
   },
   "include": ["src", "test"]
 }

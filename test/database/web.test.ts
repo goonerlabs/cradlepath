@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
 import type { FastifyInstance, InjectOptions } from "fastify";
 import { CONSENT } from "../../src/account/consent.ts";
+import { loadClinics } from "../../src/clinics/load.ts";
 import { migrate } from "../../src/database/migrate.ts";
 import { loadNigeriaSchedule } from "../../src/schedule/load.ts";
 import { createApp } from "../../src/web/app.ts";
@@ -23,7 +24,7 @@ const logLines: string[] = [];
 before(async () => {
   database = await openTestDatabase();
   await migrate(database.pool);
-  context = { pool: database.pool, schedule: loadNigeriaSchedule(), now: () => now };
+  context = { pool: database.pool, schedule: loadNigeriaSchedule(), clinics: loadClinics(), now: () => now };
   app = await createApp(context, { write: (line) => void logLines.push(line) });
 });
 after(async () => {
@@ -347,6 +348,12 @@ test("the pages open without a sign-in, run only our own files, and are not sent
   for (const url of ["/tsconfig.json", "/app/../tsconfig.json", "/app/%2e%2e/tsconfig.json", "/package.json"]) {
     assert.equal((await request({ method: "GET", url })).status, 404, url);
   }
+});
+
+test("the clinic list opens without a sign-in, and is not sent again when it is the same", async () => {
+  const { status, headers, body } = await request({ method: "GET", url: "/api/clinics" });
+  assert.deepEqual([status, body.state, body.clinics.length], [200, "Oyo", context.clinics.clinics.length]);
+  assert.equal((await request({ method: "GET", url: "/api/clinics", headers: { "if-none-match": String(headers.etag) } })).status, 304);
 });
 
 test("each answer has the safety headers, also an error", async () => {

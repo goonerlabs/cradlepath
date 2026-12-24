@@ -67,6 +67,17 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 - A parent can export all the data as JSON. To delete the account, the parent gives the password again.
 - The consent text is a draft and nothing sends an email yet. Do not put real data in it.
 
+## The clinic list
+
+`clinics/oyo.json` has 729 public health centres in Oyo State, from GRID3. The page sorts them by distance, or shows one area.
+
+- The browser gets the full list and finds the nearest clinics. The position of the family never goes to the server.
+- A clinic is "not confirmed" until somebody asks it. `clinics/confirmations.json` tells who confirmed it and when.
+- Six clinics are confirmed to give vaccines, from the council website. No vaccination day is confirmed yet.
+- To confirm a clinic, add an entry: `clinicId`, `vaccinationDays`, `postnatalCare`, `confirmedBy`, `confirmedOn`.
+  Never put the name of a person in `confirmedBy`. A mistake in the data stops the start of the server.
+- `npm run clinics:update` reads the newest GRID3 list. Look at the difference before you keep it.
+
 ## Sign-in
 
 `src/account/sign-in.ts` makes accounts and sessions.
@@ -101,6 +112,7 @@ and JavaScript with checked types, no build step. Open `http://localhost:3000`. 
 | `POST /api/invitations/accept` | Accept it: `token` |
 | `GET /api/export` | All the data of this parent |
 | `DELETE /api/account` | Delete the account: `password` |
+| `GET /api/clinics` | The clinic list, without a sign-in |
 | `GET /api/health` | Tells if the server and the database work |
 
 - The session is in a cookie that scripts and other websites cannot use. It needs HTTPS, except on your own computer.
@@ -123,4 +135,8 @@ Each child in the tests and the example is invented. Never put the data of a rea
 
 ## Licence
 
-MIT. See `LICENSE`.
+The code is MIT. See `LICENSE`.
+
+`clinics/oyo.json` comes from [GRID3 NGA - Health Facilities v4.0](https://www.arcgis.com/home/item.html?id=9df52e12d0b5422f8f73c44d0dc91f8b),
+CIESIN, Columbia University, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We chose the public primary centres on the
+NPHCDA list, removed fields and rounded the positions. No government has fully validated the list.

@@ -41,7 +41,7 @@ form { display: grid; gap: 1rem; }
 form > *, fieldset { min-width: 0; }
 label.field { display: grid; gap: .25rem; font-weight: 600; }
 .hint { font-weight: 400; color: var(--quiet); font-size: .9375rem; }
-input:not([type=checkbox], [type=radio]) { width: 100%; min-height: 3rem; padding: .5rem .75rem; border: 1px solid #777c95; border-radius: .5rem; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+select, input:not([type=checkbox], [type=radio]) { width: 100%; min-height: 3rem; padding: .5rem .75rem; border: 1px solid #777c95; border-radius: .5rem; background: #fff; color: inherit; font: inherit; font-weight: 400; }
 fieldset { margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 .25rem; font-weight: 600; }
 .choice { display: flex; gap: .75rem; align-items: center; min-height: 2.75rem; }
@@ -73,6 +73,12 @@ legend { padding: 0 0 .25rem; font-weight: 600; }
 .children { margin: 1rem 0; padding: 0; list-style: none; }
 .children a { display: block; padding: 1rem; border: 1px solid var(--card-line); border-radius: .25rem; background: var(--card); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
 .children li + li { margin-top: .5rem; }
+
+.clinics { margin: 1.25rem 0; padding: 0; list-style: none; }
+.clinics li { padding-block: .875rem; border-top: 1px solid var(--card-line); }
+.clinics h2 { margin: 0; font-size: 1.125rem; }
+.clinics p { margin: .125rem 0 0; }
+.clinics .days { font-weight: 700; color: var(--stamp); }
 
 dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 0; border-radius: .75rem; color: inherit; }
 dialog::backdrop { background: rgb(20 24 58 / .55); }
