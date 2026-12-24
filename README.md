@@ -19,7 +19,8 @@ npm run --silent example:calendar > plan.ics
 npm run typecheck && npm run coverage
 ```
 
-It needs Node.js 22.18 or later. It has no packages at run time.
+It needs Node.js 22.18 or later. The schedule and the calendar file use no packages. The child record uses PostgreSQL and `pg`.
+The database tests need Docker: run `npm run db:up` first, and `npm run db:down` after.
 
 | Status | Meaning |
 |---|---|
@@ -46,6 +47,16 @@ It needs Node.js 22.18 or later. It has no packages at run time.
 - The file has the label that the parent chose, the vaccines and the dates. It has no birth date field,
   but a dose given at birth shows the day. Treat the file and its link as private.
 - It is only a file now. The private link that a calendar app reads comes with the server part.
+
+## The child record
+
+`src/record/child-records.ts` keeps the children and the doses on the card: date, place and batch number.
+
+- Each function checks that the parent is linked to the child. If not, the answer is the same as for a child that does not exist.
+- A change is saved only when a plan can be made from the changed record. A date in the future, for example, is refused.
+- A dose that is already on the record is refused. A parent corrects it with a different function, so nothing is replaced by accident.
+- When two parents write at the same moment, one waits for the other.
+- There is no sign-in, export or delete of a child yet. Do not put real data in it.
 
 ## Limits
 

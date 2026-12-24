@@ -1,0 +1,15 @@
+# For work on your own computer only. The password is not a secret, and the data is in memory.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: cradlepath
+      POSTGRES_PASSWORD: cradlepath
+      POSTGRES_DB: cradlepath_test
+    ports: ["127.0.0.1:5445:5432"]
+    tmpfs: ["/var/lib/postgresql"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cradlepath -d cradlepath_test"]
+      interval: 1s
+      retries: 30
