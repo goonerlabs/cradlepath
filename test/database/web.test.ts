@@ -101,6 +101,7 @@ test("each child route asks for a sign-in", async () => {
     ["GET", `${child}/calendar-link`], ["POST", `${child}/calendar-link`], ["DELETE", `${child}/calendar-link`],
     ["POST", `${child}/invitation`], ["POST", "/api/invitations/accept"], ["DELETE", child], ["GET", "/api/export"], ["DELETE", "/api/account"],
     ["POST", "/api/email-proof"], ["PUT", "/api/account/reminders"],
+    ["GET", `${child}/photos`], ["POST", `${child}/photos`], ["GET", `${child}/photos/1`], ["DELETE", `${child}/photos/1`],
   ];
   for (const cookie of ["", "__Host-session=", "__Host-session=wrong"]) {
     for (const [method, url] of routes) {
@@ -257,7 +258,7 @@ test("a parent exports all the data, without a password or a secret", async () =
   assert.match(body.account.email, /@example\.com$/);
   assert.equal(body.account.consentVersion, CONSENT.version);
   assert.deepEqual(body.children, [{
-    id: child.split("/").at(-1), ...BABY, regionalSeries: [], given: [{ doseId: "bcg", date: "2030-01-02", place: "Clinic A", batchNumber: "LOT-7" }],
+    id: child.split("/").at(-1), ...BABY, regionalSeries: [], given: [{ doseId: "bcg", date: "2030-01-02", place: "Clinic A", batchNumber: "LOT-7" }], photos: [],
   }]);
   assert.doesNotMatch(JSON.stringify(body), /scrypt|hash|token/i);
 });

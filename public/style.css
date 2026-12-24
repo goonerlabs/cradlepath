@@ -83,6 +83,9 @@ section > h3 { margin: 0 0 .25rem; font-size: 1.0625rem; }
 .clinics p { margin: .125rem 0 0; }
 .clinics .days { font-weight: 700; color: var(--stamp); }
 
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.photos img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--card-line); border-radius: .25rem; background: var(--card); }
+
 dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 0; border-radius: .75rem; color: inherit; }
 dialog::backdrop { background: rgb(20 24 58 / .55); }
 .secret { overflow-wrap: anywhere; user-select: all; padding: .75rem; border: 1px dashed var(--pen); border-radius: .25rem; }

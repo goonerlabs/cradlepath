@@ -3,6 +3,7 @@ import { LinkNotFound } from "../account/email-link.ts";
 import { ATTEMPT_WINDOW_MINUTES, EmailInUse, TooManyAttempts, WrongSignIn } from "../account/sign-in.ts";
 import { InvalidInput } from "../invalid-input.ts";
 import { ChildNotFound } from "../record/child-records.ts";
+import { PhotoNotFound } from "../record/card-photos.ts";
 import { InvitationNotFound } from "../record/family.ts";
 
 export class NotSignedIn extends Error {
@@ -34,6 +35,7 @@ const STATUS_BY_ERROR = new Map<unknown, number>([
   [ChildNotFound, 404],
   [InvitationNotFound, 404],
   [LinkNotFound, 404],
+  [PhotoNotFound, 404],
   [EmailInUse, 409],
   [TooManyAttempts, 429],
   [EmailOff, 503],

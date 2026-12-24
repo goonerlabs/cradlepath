@@ -1,14 +1,15 @@
 import type { Pool } from "pg";
 import { inTransaction } from "../database/transaction.ts";
+import { listPhotos, readPhoto } from "../record/card-photos.ts";
 import { listChildren, readChild } from "../record/child-records.ts";
-import type { ChildRecord } from "../record/child-records.ts";
+import type { Access, ChildRecord } from "../record/child-records.ts";
 import { leaveChildIn } from "../record/family.ts";
 import { checkPassword, forgetAttempts } from "./sign-in.ts";
 
 export interface OwnData {
   exportedAt: Date;
   account: { email: string; createdAt: Date; consentVersion: string; consentedAt: Date; emailConfirmedAt: Date | null; reminderEmails: boolean };
-  children: ChildRecord[];
+  children: (ChildRecord & { photos: { addedAt: Date; jpegBase64: string }[] })[];
   reminders: { childId: string; kind: string; visitDate: string; sentAt: Date }[];
 }
 
@@ -17,8 +18,11 @@ interface ParentRow { email: string; created_at: Date; consent_version: string; 
 /** All that the app keeps about the parent and the linked children, without the hashes of secrets. */
 export async function exportOwnData(pool: Pool, { parentId, now }: { parentId: string; now: Date }): Promise<OwnData> {
   const parent = await findParent(pool, parentId);
-  const children: ChildRecord[] = [];
-  for (const { id } of await listChildren({ pool }, parentId)) children.push(await readChild({ pool }, { parentId, childId: id }));
+  const children: OwnData["children"] = [];
+  for (const { id } of await listChildren({ pool }, parentId)) {
+    const access = { parentId, childId: id };
+    children.push({ ...(await readChild({ pool }, access)), photos: await exportPhotos(pool, access) });
+  }
   const { rows: reminders } = await pool.query<OwnData["reminders"][number]>(
     `SELECT child_id AS "childId", kind, to_char(visit_date, 'YYYY-MM-DD') AS "visitDate", sent_at AS "sentAt"
      FROM reminder WHERE parent_id = $1 ORDER BY sent_at`,
@@ -33,6 +37,14 @@ export async function exportOwnData(pool: Pool, { parentId, now }: { parentId: s
     children,
     reminders,
   };
+}
+
+async function exportPhotos(pool: Pool, access: Access): Promise<OwnData["children"][number]["photos"]> {
+  const photos = [];
+  for (const { id, addedAt } of await listPhotos(pool, access)) {
+    photos.push({ addedAt, jpegBase64: (await readPhoto(pool, { access, photoId: id })).toString("base64") });
+  }
+  return photos;
 }
 
 export async function setReminderEmails(pool: Pool, { parentId, reminderEmails }: { parentId: string; reminderEmails: boolean }): Promise<void> {

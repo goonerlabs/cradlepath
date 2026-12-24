@@ -1,4 +1,5 @@
 import { call } from "./api.js";
+import { photosSection } from "./card-photos.js";
 import { detailsForm } from "./children-pages.js";
 import { clinicToday, showAge, showDate } from "./dates.js";
 import { el, form, openDialog } from "./dom.js";
@@ -19,7 +20,7 @@ const MARKS = { given: "Given", late: "Late", due: "Due now", upcoming: "Next", 
 /** @param {string} id @param {() => Promise<void>} reload @returns {Promise<Node[]>} */
 export async function showChild(id, reload) {
   const path = `/children/${encodeURIComponent(id)}`;
-  const [child, plan, link] = await Promise.all([call("GET", path), call("GET", `${path}/plan`), call("GET", `${path}/calendar-link`)]);
+  const [child, plan, link, { photos }] = await Promise.all([call("GET", path), call("GET", `${path}/plan`), call("GET", `${path}/calendar-link`), call("GET", `${path}/photos`)]);
   /** @type {Context} */
   const context = { child, plan, reload };
   return [
@@ -29,6 +30,7 @@ export async function showChild(id, reload) {
     el("section", { className: "print" }, el("h2", {}, "Vaccine card"), el("p", { className: "hint" }, "Press a vaccine to record, correct or remove it."), card(context),
       !plan.doses.every((/** @type {Dose} */ dose) => dose.confirmed) && el("p", { className: "hint" }, "These dates come from a draft guide and are not confirmed. Compare them with the paper card."),
       el("div", { className: "actions" }, el("button", { type: "button", className: "second", onclick: () => window.print() }, "Print the card"))),
+    photosSection({ path, photos, reload }),
     ...(plan.nextVisit ? [visitChecklist(plan.doses)] : []),
     ...ageGuidance(child.birthDate, clinicToday()),
     calendarSection(path, link.createdAt !== null, reload),

@@ -10,7 +10,7 @@ export class ApiError extends Error {
 /**
  * @param {"GET" | "POST" | "PUT" | "DELETE"} method
  * @param {string} path
- * @param {object} [body]
+ * @param {object} [body] A Blob goes out as it is. All else goes out as JSON.
  * @returns {Promise<any>}
  */
 export async function call(method, path, body) {
@@ -19,7 +19,8 @@ export async function call(method, path, body) {
   try {
     response = await fetch(`/api${path}`, {
       method,
-      ...(body && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+      ...(body instanceof Blob && { headers: { "content-type": body.type }, body }),
+      ...(body && !(body instanceof Blob) && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
     });
   } catch {
     throw new ApiError("Offline", "There is no connection. Check it and try again.");

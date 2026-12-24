@@ -7,6 +7,7 @@ import { addChildRoutes } from "./child-routes.ts";
 import { addEmailSettingRoutes } from "./email-routes.ts";
 import { NotSignedIn } from "./errors.ts";
 import { addFamilyRoutes } from "./family-routes.ts";
+import { addPhotoRoutes } from "./photo-routes.ts";
 import { endedSessionCookie, readSessionToken } from "./session-cookie.ts";
 
 declare module "fastify" {
@@ -31,6 +32,7 @@ export async function addSignedInRoutes(app: FastifyInstance, context: AppContex
 
   addChildRoutes(app, context);
   addFamilyRoutes(app, context);
+  addPhotoRoutes(app, context);
   addEmailSettingRoutes(app, context);
 
   app.get("/api/export", async (request, reply) => {

@@ -67,6 +67,14 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 - A parent can export all the data as JSON. To delete the account, the parent gives the password again.
 - The consent text is a draft. Do not put real data in it.
 
+## The photos of the card
+
+- A child can have 6 photos, each up to 2 MB. Only the parents of the child can open them, and the browser does not keep a copy.
+- The browser draws each photo again, smaller, before it sends it. This removes the position, the time and the phone model.
+- The server refuses a JPEG that still has hidden data in it, so another program cannot send it by accident.
+- The photos are in the database, not in public files. The export has them, and a deleted record deletes them.
+- The app does not read the text in a photo.
+
 ## The clinic list
 
 `clinics/oyo.json` has 729 public health centres in Oyo State, from GRID3. The page sorts them by distance, or shows one area.
@@ -141,6 +149,8 @@ and JavaScript with checked types, no build step. Open `http://localhost:3000`. 
 | `PUT` / `DELETE /api/children/:childId/doses/:doseId` | Correct / remove a dose |
 | `GET` / `POST` / `DELETE /api/children/:childId/calendar-link` | See / make / stop the private link |
 | `GET /calendar/:token.ics` | The calendar file, for a calendar app |
+| `GET` / `POST /api/children/:childId/photos` | List / add a photo of the card (`image/jpeg`) |
+| `GET` / `DELETE /api/children/:childId/photos/:photoId` | Open / remove a photo |
 | `DELETE /api/children/:childId` | Remove the child for this parent |
 | `POST /api/children/:childId/invitation` | Make an invitation for the other parent |
 | `POST /api/invitations/accept` | Accept it: `token` |
