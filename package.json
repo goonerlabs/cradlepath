@@ -1,0 +1,16 @@
+{
+  "name": "cradlepath",
+  "version": "0.1.0",
+  "description": "A child's vaccination schedule as data: what is given, due, late and next, with the source of each rule",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=95 --test-coverage-branches=90 'test/*.test.ts'",
+    "example": "node src/example.ts"
+  },
+  "devDependencies": { "@types/node": "22.20.7", "typescript": "6.0.3" }
+}

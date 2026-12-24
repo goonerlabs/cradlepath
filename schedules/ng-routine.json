@@ -1,0 +1,441 @@
+{
+  "id": "ng-routine",
+  "country": "NG",
+  "version": "2026-12-24.draft",
+  "lateAfterDays": 7,
+  "sources": {
+    "nphcda-guide": {
+      "title": "NPHCDA Immunization FHIR guide 0.9.0, routine schedule",
+      "publisher": "Nigeria FHIR community",
+      "url": "https://build.fhir.org/ig/Nigeria-FHIR-Community/NPHCDA-ImmunizationIG/health-interventions-recommendations.html",
+      "version": "0.9.0, 7 October 2026",
+      "official": false
+    },
+    "who-table-3": {
+      "title": "Table 3: recommendations for interrupted or delayed routine immunization",
+      "publisher": "World Health Organization",
+      "url": "https://cdn.who.int/media/docs/default-source/immunization/immunization_schedules/immunization-summary-table-3.pdf",
+      "version": "December 2026",
+      "official": true
+    }
+  },
+  "series": [
+    {
+      "id": "bcg",
+      "name": "BCG",
+      "protectsAgainst": "severe tuberculosis",
+      "doses": [
+        {
+          "id": "bcg",
+          "label": "BCG",
+          "age": {
+            "days": 0
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ],
+      "lastAge": {
+        "age": {
+          "months": 11
+        },
+        "source": "nphcda-guide"
+      }
+    },
+    {
+      "id": "hepb-birth",
+      "name": "Hepatitis B birth dose",
+      "protectsAgainst": "hepatitis B",
+      "doses": [
+        {
+          "id": "hepb-0",
+          "label": "Hepatitis B birth dose",
+          "age": {
+            "days": 0
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ],
+      "lastAge": {
+        "age": {
+          "days": 1
+        },
+        "source": "nphcda-guide"
+      }
+    },
+    {
+      "id": "opv-birth",
+      "name": "Oral polio birth dose",
+      "protectsAgainst": "polio",
+      "doses": [
+        {
+          "id": "opv-0",
+          "label": "Oral polio 0",
+          "age": {
+            "days": 0
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ],
+      "lastAge": {
+        "age": {
+          "days": 13
+        },
+        "source": "nphcda-guide"
+      }
+    },
+    {
+      "id": "penta",
+      "name": "Pentavalent",
+      "protectsAgainst": "diphtheria, tetanus, whooping cough, hepatitis B and Hib",
+      "doses": [
+        {
+          "id": "penta-1",
+          "label": "Pentavalent 1",
+          "age": {
+            "weeks": 6
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "penta-2",
+          "label": "Pentavalent 2",
+          "age": {
+            "weeks": 10
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "penta-3",
+          "label": "Pentavalent 3",
+          "age": {
+            "weeks": 14
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        }
+      ],
+      "lateStart": {
+        "after": {
+          "months": 12
+        },
+        "source": "who-table-3"
+      }
+    },
+    {
+      "id": "pcv",
+      "name": "Pneumococcal",
+      "protectsAgainst": "pneumonia and meningitis",
+      "doses": [
+        {
+          "id": "pcv-1",
+          "label": "Pneumococcal 1",
+          "age": {
+            "weeks": 6
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "pcv-2",
+          "label": "Pneumococcal 2",
+          "age": {
+            "weeks": 10
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "pcv-3",
+          "label": "Pneumococcal 3",
+          "age": {
+            "weeks": 14
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        }
+      ],
+      "lateStart": {
+        "after": {
+          "months": 12
+        },
+        "source": "who-table-3"
+      }
+    },
+    {
+      "id": "opv",
+      "name": "Oral polio",
+      "protectsAgainst": "polio",
+      "doses": [
+        {
+          "id": "opv-1",
+          "label": "Oral polio 1",
+          "age": {
+            "weeks": 6
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "opv-2",
+          "label": "Oral polio 2",
+          "age": {
+            "weeks": 10
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "opv-3",
+          "label": "Oral polio 3",
+          "age": {
+            "weeks": 14
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        }
+      ],
+      "lateStart": {
+        "after": {
+          "months": 12
+        },
+        "source": "who-table-3"
+      }
+    },
+    {
+      "id": "rota",
+      "name": "Rotavirus",
+      "protectsAgainst": "severe diarrhoea",
+      "doses": [
+        {
+          "id": "rota-1",
+          "label": "Rotavirus 1",
+          "age": {
+            "weeks": 6
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "rota-2",
+          "label": "Rotavirus 2",
+          "age": {
+            "weeks": 10
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "rota-3",
+          "label": "Rotavirus 3",
+          "age": {
+            "weeks": 14
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        }
+      ],
+      "lastAge": {
+        "age": {
+          "months": 24
+        },
+        "source": "who-table-3"
+      }
+    },
+    {
+      "id": "ipv",
+      "name": "Injected polio",
+      "protectsAgainst": "polio",
+      "doses": [
+        {
+          "id": "ipv-1",
+          "label": "Injected polio 1",
+          "age": {
+            "weeks": 6
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "ipv-2",
+          "label": "Injected polio 2",
+          "age": {
+            "weeks": 14
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 8
+          },
+          "gapSource": "who-table-3"
+        }
+      ],
+      "lateStart": {
+        "after": {
+          "months": 12
+        },
+        "source": "who-table-3"
+      }
+    },
+    {
+      "id": "malaria",
+      "name": "Malaria",
+      "protectsAgainst": "malaria",
+      "regional": true,
+      "doses": [
+        {
+          "id": "malaria-1",
+          "label": "Malaria 1",
+          "age": {
+            "months": 5
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "malaria-2",
+          "label": "Malaria 2",
+          "age": {
+            "months": 6
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "malaria-3",
+          "label": "Malaria 3",
+          "age": {
+            "months": 7
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        },
+        {
+          "id": "malaria-4",
+          "label": "Malaria 4",
+          "age": {
+            "months": 15
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3",
+          "usualGap": {
+            "months": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "measles",
+      "name": "Measles",
+      "protectsAgainst": "measles",
+      "doses": [
+        {
+          "id": "measles-1",
+          "label": "Measles 1",
+          "age": {
+            "months": 9
+          },
+          "ageSource": "nphcda-guide"
+        },
+        {
+          "id": "measles-2",
+          "label": "Measles 2",
+          "age": {
+            "months": 15
+          },
+          "ageSource": "nphcda-guide",
+          "minGap": {
+            "weeks": 4
+          },
+          "gapSource": "who-table-3"
+        }
+      ]
+    },
+    {
+      "id": "yellow-fever",
+      "name": "Yellow fever",
+      "protectsAgainst": "yellow fever",
+      "doses": [
+        {
+          "id": "yellow-fever",
+          "label": "Yellow fever",
+          "age": {
+            "months": 9
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ]
+    },
+    {
+      "id": "meningitis",
+      "name": "Meningitis",
+      "protectsAgainst": "meningitis",
+      "doses": [
+        {
+          "id": "meningitis",
+          "label": "Meningitis",
+          "age": {
+            "months": 9
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ]
+    },
+    {
+      "id": "hpv",
+      "name": "HPV",
+      "protectsAgainst": "cervical cancer",
+      "onlyFor": "girl",
+      "doses": [
+        {
+          "id": "hpv",
+          "label": "HPV",
+          "age": {
+            "months": 108
+          },
+          "ageSource": "nphcda-guide"
+        }
+      ]
+    }
+  ],
+  "spacing": [
+    {
+      "series": [
+        "bcg",
+        "measles",
+        "yellow-fever"
+      ],
+      "minGap": {
+        "weeks": 4
+      },
+      "source": "who-table-3"
+    }
+  ]
+}
