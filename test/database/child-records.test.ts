@@ -29,7 +29,10 @@ after(() => database?.close());
 
 async function newParent(): Promise<string> {
   const id = randomUUID();
-  await database.pool.query("INSERT INTO parent (id) VALUES ($1)", [id]);
+  await database.pool.query(
+    "INSERT INTO parent (id, email, password_hash, consent_version, consented_at) VALUES ($1, $2, 'none', 'test', now())",
+    [id, `${id}@example.com`],
+  );
   return id;
 }
 
@@ -47,7 +50,7 @@ test("a second migration run changes nothing, also when two servers start togeth
   const fresh = await openTestDatabase();
   try {
     const runs = await Promise.all([migrate(fresh.pool), migrate(fresh.pool)]);
-    assert.deepEqual(runs.flat(), ["001_child_record.sql"]);
+    assert.deepEqual(runs.flat(), ["001_child_record.sql", "002_sign_in.sql"]);
   } finally {
     await fresh.close();
   }

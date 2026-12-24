@@ -56,7 +56,18 @@ The database tests need Docker: run `npm run db:up` first, and `npm run db:down`
 - A change is saved only when a plan can be made from the changed record. A date in the future, for example, is refused.
 - A dose that is already on the record is refused. A parent corrects it with a different function, so nothing is replaced by accident.
 - When two parents write at the same moment, one waits for the other.
-- There is no sign-in, export or delete of a child yet. Do not put real data in it.
+- There is no export or delete of a child yet. Do not put real data in it.
+
+## Sign-in
+
+`src/account/sign-in.ts` makes accounts and sessions. It is not a website yet: no route or cookie uses it.
+
+- A password has 12 to 128 characters and is kept as a scrypt hash. The database also keeps only a hash of each session token.
+- A session stops after 30 days, or when the parent signs out.
+- After 10 attempts for one address, the next one waits until 15 minutes after the first ones. The count starts again after a correct sign-in.
+- A wrong password and an unknown address get the same answer in about the same time.
+- Sign-up saves which consent text the parent agreed to, and when. The text in `src/account/consent.ts` is a draft.
+- Sign-up tells when an address has an account, and it does not prove that the address belongs to the parent. Both need an email with a link.
 
 ## Limits
 

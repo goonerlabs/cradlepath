@@ -1,0 +1,13 @@
+/**
+ * What a parent agrees to at sign-up. A changed text needs a new version, because the version is saved with the consent.
+ * This is a draft: a person must check it, and export and delete must work, before real data goes in.
+ */
+export const CONSENT = {
+  version: "draft-1",
+  text: [
+    "CradlePath keeps your email address, the name that you choose for your child, the birth date, the sex and the vaccine doses.",
+    "It uses them only to show the vaccine dates and to remind you.",
+    "Each parent that you link to the child can see and change the record.",
+    "CradlePath does not give medical advice. The card and the health worker are always right.",
+  ].join("\n"),
+} as const;
