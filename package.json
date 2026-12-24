@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test 'test/*.test.ts'",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=95 --test-coverage-branches=90 'test/*.test.ts'",
-    "example": "node src/example.ts"
+    "example": "node src/example.ts",
+    "example:calendar": "node src/example.ts --calendar"
   },
   "devDependencies": { "@types/node": "22.20.7", "typescript": "6.0.3" }
 }
