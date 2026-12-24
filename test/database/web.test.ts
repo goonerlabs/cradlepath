@@ -24,7 +24,7 @@ before(async () => {
   database = await openTestDatabase();
   await migrate(database.pool);
   context = { pool: database.pool, schedule: loadNigeriaSchedule(), now: () => now };
-  app = await createApp(context, { logger: { stream: { write: (line: string) => void logLines.push(line) } } });
+  app = await createApp(context, { write: (line) => void logLines.push(line) });
 });
 after(async () => {
   await app?.close();
@@ -35,7 +35,7 @@ type Send = (method: "GET" | "POST" | "PUT" | "DELETE", url: string, body?: obje
 
 async function request(options: InjectOptions) {
   const { statusCode, headers, body } = await app.inject(options);
-  return { status: statusCode, headers, body: body ? JSON.parse(body) : undefined };
+  return { status: statusCode, headers, body: String(headers["content-type"]).startsWith("application/json") ? JSON.parse(body) : body };
 }
 
 function sendWith(cookie: string): Send {
@@ -95,6 +95,7 @@ test("each child route asks for a sign-in", async () => {
   const routes: [InjectOptions["method"], string][] = [
     ["GET", "/api/children"], ["POST", "/api/children"], ["GET", child], ["PUT", child], ["GET", `${child}/plan`],
     ["POST", `${child}/doses`], ["PUT", `${child}/doses/bcg`], ["DELETE", `${child}/doses/bcg`],
+    ["GET", `${child}/calendar-link`], ["POST", `${child}/calendar-link`], ["DELETE", `${child}/calendar-link`],
   ];
   for (const cookie of ["", "__Host-session=", "__Host-session=wrong"]) {
     for (const [method, url] of routes) {
@@ -111,6 +112,7 @@ test("a parent cannot see or change the child of another parent", async () => {
     stranger("GET", child), stranger("GET", `${child}/plan`), stranger("PUT", child, BABY),
     stranger("POST", `${child}/doses`, { doseId: "bcg", date: "2030-01-01" }),
     stranger("PUT", `${child}/doses/bcg`, { date: "2030-01-01" }), stranger("DELETE", `${child}/doses/bcg`),
+    stranger("GET", `${child}/calendar-link`), stranger("POST", `${child}/calendar-link`), stranger("DELETE", `${child}/calendar-link`),
   ];
   for (const { status, body } of await Promise.all(attempts)) assert.deepEqual([status, body.error.code], [404, "ChildNotFound"]);
   assert.deepEqual((await stranger("GET", "/api/children")).body, { children: [] });
@@ -134,6 +136,37 @@ test("a wrong body gets status 400 and a message, and changes nothing", async ()
   assert.equal((await send("POST", "/api/children", { ...BABY, label: "x".repeat(20_000) })).status, 413);
   const form = await request({ method: "POST", url: "/api/session", headers: { "content-type": "text/plain" }, payload: "{}" });
   assert.equal(form.status, 415);
+});
+
+test("a calendar app reads the link without a sign-in, and the calendar follows each change", async () => {
+  const send = await newParent();
+  const child = await newChild(send);
+  assert.deepEqual((await send("GET", `${child}/calendar-link`)).body, { createdAt: null });
+  const { status, body: link } = await send("POST", `${child}/calendar-link`);
+  assert.equal(status, 201);
+  assert.deepEqual((await send("GET", `${child}/calendar-link`)).body, { createdAt: now.toISOString() });
+
+  const open = () => request({ method: "GET", url: link.path });
+  const before = await open();
+  assert.equal(before.headers["content-type"], "text/calendar; charset=utf-8");
+  assert.match(before.body, /SUMMARY:Vaccines late: Baby A/);
+  assert.doesNotMatch(before.body, /DTSTART;VALUE=DATE:20300320/);
+  await send("POST", `${child}/doses`, { doseId: "penta-1", date: "2030-02-20" });
+  assert.match((await open()).body, /DTSTART;VALUE=DATE:20300320/);
+  assert.equal(logLines.join("").includes(link.path.slice(10, 40)), false, "the secret is in the log");
+});
+
+test("a new link stops the old one, and a stopped link opens nothing", async () => {
+  const send = await newParent();
+  const child = await newChild(send);
+  const make = async (): Promise<string> => (await send("POST", `${child}/calendar-link`)).body.path;
+  const open = async (url: string): Promise<number> => (await request({ method: "GET", url })).status;
+  const first = await make();
+  const second = await make();
+  assert.deepEqual([await open(first), await open(second)], [404, 200]);
+  assert.equal((await send("DELETE", `${child}/calendar-link`)).status, 204);
+  assert.equal(await open(second), 404);
+  assert.equal(await open("/calendar/wrong.ics"), 404);
 });
 
 test("today is the day in Nigeria", async () => {
@@ -183,7 +216,7 @@ test("one address can ask for only 20 password checks in a minute", async () => 
 test("an error on our side tells the visitor nothing, and the log has no private data", async () => {
   const secret = "private-value-7";
   const pool = { query: () => Promise.reject(Object.assign(new Error("broken"), { code: "23505", detail: `Key (email)=(${secret})` })) };
-  const broken = await createApp({ ...context, pool: pool as unknown as AppContext["pool"] }, { logger: { stream: { write: (line: string) => void logLines.push(line) } } });
+  const broken = await createApp({ ...context, pool: pool as unknown as AppContext["pool"] }, { write: (line) => void logLines.push(line) });
   const response = await broken.inject({ method: "GET", url: "/api/health" });
   await broken.close();
   assert.equal(response.statusCode, 500);

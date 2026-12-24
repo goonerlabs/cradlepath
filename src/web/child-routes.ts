@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { findSignedInParent } from "../account/sign-in.ts";
+import { findCalendarLink, makeCalendarLink, stopCalendarLink } from "../calendar/calendar-link.ts";
 import {
   addChild, changeDetails, correctDose, listChildren, planForChild, readChild, recordDose, removeDose,
 } from "../record/child-records.ts";
@@ -80,6 +81,21 @@ export async function addChildRoutes(app: FastifyInstance, { pool, schedule, now
 
   app.delete<{ Params: DoseParams }>("/api/children/:childId/doses/:doseId", async (request, reply) => {
     await removeDose(context, { access: accessOf(request), doseId: request.params.doseId, today: today() });
+    return reply.code(204).send();
+  });
+
+  app.get<{ Params: ChildParams }>("/api/children/:childId/calendar-link", async (request) => {
+    const link = await findCalendarLink(pool, accessOf(request));
+    return { createdAt: link?.createdAt ?? null };
+  });
+
+  app.post<{ Params: ChildParams }>("/api/children/:childId/calendar-link", async (request, reply) => {
+    const token = await makeCalendarLink(pool, { access: accessOf(request), now: now() });
+    return reply.code(201).send({ path: `/calendar/${token}.ics` });
+  });
+
+  app.delete<{ Params: ChildParams }>("/api/children/:childId/calendar-link", async (request, reply) => {
+    await stopCalendarLink(pool, accessOf(request));
     return reply.code(204).send();
   });
 }

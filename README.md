@@ -46,7 +46,13 @@ The database tests need Docker: run `npm run db:up` first, and `npm run db:down`
 - A dose that is late shows today, not on the past day. A dose with no date is a question in the next visit.
 - The file has the label that the parent chose, the vaccines and the dates. It has no birth date field,
   but a dose given at birth shows the day. Treat the file and its link as private.
-- It is only a file now. The private link that a calendar app reads comes with the server part.
+
+The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, and the file is made new each time.
+
+- Each parent has one link for each child. A new link stops the old one, and a parent can stop it at any time.
+- The secret is shown one time. The database keeps only its hash, and the log of this server does not have it.
+- A person who has the link can read the calendar. The proxy must not write these addresses to its own log.
+- The calendar app decides how often it reads the link. Some apps need many hours to show a change.
 
 ## The child record
 
@@ -84,6 +90,8 @@ The database tests need Docker: run `npm run db:up` first, and `npm run db:down`
 | `GET /api/children/:childId/plan` | The plan for today, by the day in Nigeria |
 | `POST /api/children/:childId/doses` | Record a dose: `doseId`, `date`, `place`, `batchNumber` |
 | `PUT` / `DELETE /api/children/:childId/doses/:doseId` | Correct / remove a dose |
+| `GET` / `POST` / `DELETE /api/children/:childId/calendar-link` | See / make / stop the private link |
+| `GET /calendar/:token.ics` | The calendar file, for a calendar app |
 | `GET /api/health` | Tells if the server and the database work |
 
 - The session is in a cookie that scripts and other websites cannot use. It needs HTTPS, except on your own computer.

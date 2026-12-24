@@ -1,9 +1,10 @@
 import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
-import type { FastifyInstance, FastifyRequest, FastifyServerOptions } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import type { Schedule } from "../schedule/types.ts";
 import { addAccountRoutes } from "./account-routes.ts";
+import { addCalendarRoutes } from "./calendar-routes.ts";
 import { addChildRoutes } from "./child-routes.ts";
 import { errorBody, OtherWebsite, sendError } from "./errors.ts";
 
@@ -11,6 +12,10 @@ export interface AppContext {
   pool: Pool;
   schedule: Schedule;
   now: () => Date;
+}
+
+interface LogStream {
+  write: (line: string) => void;
 }
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -22,9 +27,9 @@ const HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
-export async function createApp(context: AppContext, { logger }: Required<Pick<FastifyServerOptions, "logger">>): Promise<FastifyInstance> {
+export async function createApp(context: AppContext, logStream: LogStream = process.stdout): Promise<FastifyInstance> {
   const app = Fastify({
-    logger,
+    logger: { stream: logStream, serializers: { req: describeForLog } },
     bodyLimit: MAX_BODY_BYTES,
     // Only a proxy on this computer can tell the address of the visitor. From others it could be false.
     trustProxy: "loopback",
@@ -46,8 +51,14 @@ export async function createApp(context: AppContext, { logger }: Required<Pick<F
     return { status: "ok" };
   });
   addAccountRoutes(app, context);
+  addCalendarRoutes(app, context);
   await app.register(addChildRoutes, context);
   return app;
+}
+
+/** Only the pattern of the address, because the real one can contain the secret of a calendar link. */
+function describeForLog(request: FastifyRequest): { method: string; route: string } {
+  return { method: request.method, route: request.routeOptions?.url ?? "unknown" };
 }
 
 /** A browser always tells where a changing request comes from. A program that sends neither header has no cookie to steal. */
