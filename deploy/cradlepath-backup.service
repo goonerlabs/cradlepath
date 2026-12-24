@@ -1,0 +1,7 @@
+[Unit]
+Description=Safety copy of the CradlePath database
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/cradlepath/app/deploy/backup.sh

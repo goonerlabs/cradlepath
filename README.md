@@ -165,6 +165,8 @@ and JavaScript with checked types, no build step. Open `http://localhost:3000`. 
 - An error on the server side goes to the log without the values of the row.
 - Put it behind a proxy on the same computer that gives HTTPS and sends `Host` and `X-Forwarded-For`.
 
+To put it on a server, see `deploy/README.md`.
+
 ## Limits
 
 - Some calendar apps ignore the reminders in a file from a link. The emails do not depend on them.

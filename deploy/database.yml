@@ -1,0 +1,22 @@
+# The real database. Only this computer can reach it. The password is in /srv/cradlepath/shared/database.env.
+name: cradlepath
+services:
+  db:
+    image: postgres:18-alpine
+    env_file: ${DATABASE_ENV_FILE:-/srv/cradlepath/shared/database.env}
+    environment:
+      POSTGRES_USER: cradlepath
+      POSTGRES_DB: cradlepath
+    ports: ["127.0.0.1:${DATABASE_PORT:-5446}:5432"]
+    volumes: ["data:/var/lib/postgresql"]
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cradlepath -d cradlepath"]
+      interval: 5s
+      start_interval: 1s
+      start_period: 30s
+      retries: 5
+volumes:
+  data:

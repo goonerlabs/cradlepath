@@ -1,0 +1,31 @@
+# The app. It runs as the Linux user "cradlepath" and can write no file.
+[Unit]
+Description=CradlePath
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=cradlepath
+Group=cradlepath
+WorkingDirectory=/srv/cradlepath/app
+EnvironmentFile=/srv/cradlepath/shared/app.env
+# Set by env(1) after the settings file, so that file cannot open the port to the internet.
+ExecStart=/usr/bin/env NODE_ENV=production HOST=127.0.0.1 PORT=4050 /opt/node/bin/node --max-old-space-size=160 src/server.ts
+Restart=always
+RestartSec=3
+MemoryHigh=250M
+MemoryMax=300M
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
