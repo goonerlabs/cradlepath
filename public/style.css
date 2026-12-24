@@ -68,6 +68,9 @@ legend { padding: 0 0 .25rem; font-weight: 600; }
 .mark.late { color: var(--late); }
 .mark.given { padding: .125rem .5rem; border: 2px solid var(--stamp); border-radius: .25rem; color: var(--stamp); transform: rotate(-5deg); mix-blend-mode: multiply; }
 
+.advice { margin: 0 0 1rem; padding-left: 1.25rem; }
+section > h3 { margin: 0 0 .25rem; font-size: 1.0625rem; }
+
 .card + .hint { margin-top: .75rem; }
 
 .children { margin: 1rem 0; padding: 0; list-style: none; }

@@ -2,6 +2,7 @@ import { call } from "./api.js";
 import { detailsForm } from "./children-pages.js";
 import { clinicToday, showAge, showDate } from "./dates.js";
 import { el, form, openDialog } from "./dom.js";
+import { ageGuidance, visitChecklist } from "./guidance.js";
 import { openDose, openVisit } from "./dose-dialogs.js";
 
 /**
@@ -28,6 +29,8 @@ export async function showChild(id, reload) {
     el("section", { className: "print" }, el("h2", {}, "Vaccine card"), el("p", { className: "hint" }, "Press a vaccine to record, correct or remove it."), card(context),
       !plan.doses.every((/** @type {Dose} */ dose) => dose.confirmed) && el("p", { className: "hint" }, "These dates come from a draft guide and are not confirmed. Compare them with the paper card."),
       el("div", { className: "actions" }, el("button", { type: "button", className: "second", onclick: () => window.print() }, "Print the card"))),
+    ...(plan.nextVisit ? [visitChecklist(plan.doses)] : []),
+    ...ageGuidance(child.birthDate, clinicToday()),
     calendarSection(path, link.createdAt !== null, reload),
     sharingSection(path, child, reload),
   ];

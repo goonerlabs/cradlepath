@@ -78,6 +78,16 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
   Never put the name of a person in `confirmedBy`. A mistake in the data stops the start of the server.
 - `npm run clinics:update` reads the newest GRID3 list. Look at the difference before you keep it.
 
+## The checklist and the tips
+
+`public/app/guidance.js` has short advice, in our own words, with the address of the page and the day that we read it.
+
+- The checklist for a visit tells what to take, what to ask and what to look at on the card. The first questions come from the card of the child.
+- The tips are for the last age that the child has reached: 2 months and 4 months now. A younger child gets none,
+  because a sign for a later age can worry a parent.
+- The sources are UNICEF, WHO and the NHS. The questions and the last part of the checklist are ours.
+- The app never tells what a child has or which medicine to give.
+
 ## Sign-in
 
 `src/account/sign-in.ts` makes accounts and sessions.
