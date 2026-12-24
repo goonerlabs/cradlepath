@@ -5,8 +5,8 @@ import type { Pool } from "pg";
 import type { Schedule } from "../schedule/types.ts";
 import { addAccountRoutes } from "./account-routes.ts";
 import { addCalendarRoutes } from "./calendar-routes.ts";
-import { addChildRoutes } from "./child-routes.ts";
 import { errorBody, OtherWebsite, sendError } from "./errors.ts";
+import { addSignedInRoutes } from "./signed-in-routes.ts";
 
 export interface AppContext {
   pool: Pool;
@@ -52,7 +52,7 @@ export async function createApp(context: AppContext, logStream: LogStream = proc
   });
   addAccountRoutes(app, context);
   addCalendarRoutes(app, context);
-  await app.register(addChildRoutes, context);
+  await app.register(addSignedInRoutes, context);
   return app;
 }
 

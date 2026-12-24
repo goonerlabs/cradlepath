@@ -2,6 +2,7 @@ import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 import { ATTEMPT_WINDOW_MINUTES, EmailInUse, TooManyAttempts, WrongSignIn } from "../account/sign-in.ts";
 import { InvalidInput } from "../invalid-input.ts";
 import { ChildNotFound } from "../record/child-records.ts";
+import { InvitationNotFound } from "../record/family.ts";
 
 export class NotSignedIn extends Error {
   constructor() {
@@ -23,6 +24,7 @@ const STATUS_BY_ERROR = new Map<unknown, number>([
   [WrongSignIn, 401],
   [OtherWebsite, 403],
   [ChildNotFound, 404],
+  [InvitationNotFound, 404],
   [EmailInUse, 409],
   [TooManyAttempts, 429],
 ]);

@@ -60,18 +60,26 @@ export async function signUp(pool: Pool, input: { email: string; password: strin
 }
 
 export async function signIn(pool: Pool, input: { email: string; password: string; now: Date }): Promise<Session> {
-  const email = cleanEmail(input.email);
-  await reserveAttempt(pool, { email, now: input.now });
+  const parentId = await checkPassword(pool, { ...input, email: cleanEmail(input.email) });
+  return startSession(pool, { parentId, now: input.now });
+}
 
+/** Gives the parent of this address and password, or refuses. Each use counts as an attempt. */
+export async function checkPassword(pool: Pool, { email, password, now }: { email: string; password: string; now: Date }): Promise<string> {
+  await reserveAttempt(pool, { email, now });
   const { rows: [parent] } = await pool.query<{ id: string; password_hash: string }>(
     "SELECT id, password_hash FROM parent WHERE email = $1",
     [email],
   );
-  const correct = await isPassword(input.password, parent?.password_hash ?? (await unusedHash));
+  const correct = await isPassword(password, parent?.password_hash ?? (await unusedHash));
   if (!parent || !correct) throw new WrongSignIn();
 
+  await forgetAttempts(pool, email);
+  return parent.id;
+}
+
+export async function forgetAttempts(pool: Pool, email: string): Promise<void> {
   await pool.query("DELETE FROM sign_in_attempt WHERE email_hash = $1", [hashEmail(email)]);
-  return startSession(pool, { parentId: parent.id, now: input.now });
 }
 
 /** The parent of a session, or undefined when the token is wrong, old or signed out. */

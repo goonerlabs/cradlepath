@@ -5,7 +5,7 @@ import type { AppContext } from "./app.ts";
 import { endedSessionCookie, readSessionToken, sessionCookie } from "./session-cookie.ts";
 
 /** A password check is slow on purpose, so one address can ask for only a few each minute. */
-const PASSWORD_ROUTE = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
+export const PASSWORD_ROUTE = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
 
 const text = { type: "string" };
 const signInBody = { type: "object", additionalProperties: false, required: ["email", "password"], properties: { email: text, password: text } };

@@ -1,23 +1,13 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { findSignedInParent } from "../account/sign-in.ts";
 import { findCalendarLink, makeCalendarLink, stopCalendarLink } from "../calendar/calendar-link.ts";
 import {
   addChild, changeDetails, correctDose, listChildren, planForChild, readChild, recordDose, removeDose,
 } from "../record/child-records.ts";
 import type { Access, ChildDetails, RecordedDose } from "../record/child-records.ts";
 import type { AppContext } from "./app.ts";
-import { NotSignedIn } from "./errors.ts";
-import { readSessionToken } from "./session-cookie.ts";
 import { clinicDay } from "./today.ts";
 
-declare module "fastify" {
-  interface FastifyRequest {
-    /** Set for each route in addChildRoutes, and empty on all other routes. */
-    parentId: string;
-  }
-}
-
-interface ChildParams { childId: string }
+export interface ChildParams { childId: string }
 interface DoseParams extends ChildParams { doseId: string }
 
 const text = { type: "string" };
@@ -35,18 +25,9 @@ const correctedDoseBody = {
 };
 const doseBody = { ...correctedDoseBody, required: ["doseId", "date"], properties: { ...correctedDoseBody.properties, doseId: text } };
 
-/** The sign-in check is for all the routes in here, so a new route cannot forget it. */
-export async function addChildRoutes(app: FastifyInstance, { pool, schedule, now }: AppContext): Promise<void> {
+export function addChildRoutes(app: FastifyInstance, { pool, schedule, now }: AppContext): void {
   const context = { pool, schedule };
   const today = (): string => clinicDay(now());
-
-  app.decorateRequest("parentId", "");
-  app.addHook("onRequest", async (request) => {
-    const token = readSessionToken(request.headers.cookie);
-    const parentId = token && (await findSignedInParent(pool, { token, now: now() }));
-    if (!parentId) throw new NotSignedIn();
-    request.parentId = parentId;
-  });
 
   app.get("/api/children", async (request) => ({ children: await listChildren(context, request.parentId) }));
 
@@ -100,6 +81,6 @@ export async function addChildRoutes(app: FastifyInstance, { pool, schedule, now
   });
 }
 
-function accessOf(request: FastifyRequest<{ Params: ChildParams }>): Access {
+export function accessOf(request: FastifyRequest<{ Params: ChildParams }>): Access {
   return { parentId: request.parentId, childId: request.params.childId };
 }

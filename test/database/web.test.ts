@@ -96,6 +96,7 @@ test("each child route asks for a sign-in", async () => {
     ["GET", "/api/children"], ["POST", "/api/children"], ["GET", child], ["PUT", child], ["GET", `${child}/plan`],
     ["POST", `${child}/doses`], ["PUT", `${child}/doses/bcg`], ["DELETE", `${child}/doses/bcg`],
     ["GET", `${child}/calendar-link`], ["POST", `${child}/calendar-link`], ["DELETE", `${child}/calendar-link`],
+    ["POST", `${child}/invitation`], ["POST", "/api/invitations/accept"], ["DELETE", child], ["GET", "/api/export"], ["DELETE", "/api/account"],
   ];
   for (const cookie of ["", "__Host-session=", "__Host-session=wrong"]) {
     for (const [method, url] of routes) {
@@ -113,6 +114,7 @@ test("a parent cannot see or change the child of another parent", async () => {
     stranger("POST", `${child}/doses`, { doseId: "bcg", date: "2030-01-01" }),
     stranger("PUT", `${child}/doses/bcg`, { date: "2030-01-01" }), stranger("DELETE", `${child}/doses/bcg`),
     stranger("GET", `${child}/calendar-link`), stranger("POST", `${child}/calendar-link`), stranger("DELETE", `${child}/calendar-link`),
+    stranger("POST", `${child}/invitation`), stranger("DELETE", child),
   ];
   for (const { status, body } of await Promise.all(attempts)) assert.deepEqual([status, body.error.code], [404, "ChildNotFound"]);
   assert.deepEqual((await stranger("GET", "/api/children")).body, { children: [] });
@@ -167,6 +169,112 @@ test("a new link stops the old one, and a stopped link opens nothing", async () 
   assert.equal((await send("DELETE", `${child}/calendar-link`)).status, 204);
   assert.equal(await open(second), 404);
   assert.equal(await open("/calendar/wrong.ics"), 404);
+});
+
+async function invite(send: Send, child: string): Promise<string> {
+  const { status, body } = await send("POST", `${child}/invitation`);
+  assert.equal(status, 201);
+  return body.token;
+}
+
+test("an invited parent shares the record, and an invitation works one time", async () => {
+  const [first, second, third] = await Promise.all([newParent(), newParent(), newParent()]);
+  const child = await newChild(first);
+  const token = await invite(first, child);
+  assert.deepEqual((await second("POST", "/api/invitations/accept", { token })).body, { childId: child.split("/").at(-1) });
+  assert.equal((await second("POST", `${child}/doses`, { doseId: "bcg", date: "2030-01-02" })).status, 204);
+  assert.equal((await first("GET", child)).body.given.length, 1);
+  assert.equal((await third("POST", "/api/invitations/accept", { token })).status, 404);
+});
+
+test("an invitation that is replaced, too old, or from a parent who left does not work", async () => {
+  const [first, second, stranger] = await Promise.all([newParent(), newParent(), newParent()]);
+  const child = await newChild(first);
+  const accept = async (send: Send, token: string): Promise<number> => (await send("POST", "/api/invitations/accept", { token })).status;
+  const replaced = await invite(first, child);
+  const good = await invite(first, child);
+  assert.equal(await accept(second, replaced), 404);
+  assert.equal(await accept(second, good), 200);
+
+  const old = await invite(first, child);
+  const before = now;
+  try {
+    now = new Date("2030-03-08T08:00:00Z");
+    assert.equal(await accept(stranger, old), 404);
+  } finally {
+    now = before;
+  }
+  const fromLeaver = await invite(first, child);
+  await first("DELETE", child);
+  assert.equal(await accept(stranger, fromLeaver), 404);
+});
+
+test("a parent who leaves loses the record and the calendar link, and the last parent deletes the record", async () => {
+  const [first, second] = await Promise.all([newParent(), newParent()]);
+  const child = await newChild(first);
+  await first("POST", `${child}/doses`, { doseId: "bcg", date: "2030-01-02" });
+  await second("POST", "/api/invitations/accept", { token: await invite(first, child) });
+  const { body: link } = await first("POST", `${child}/calendar-link`);
+
+  assert.deepEqual((await first("DELETE", child)).body, { recordDeleted: false });
+  assert.equal((await first("GET", child)).status, 404);
+  assert.equal((await request({ method: "GET", url: link.path })).status, 404);
+  assert.equal((await second("GET", child)).body.given.length, 1);
+
+  assert.deepEqual((await second("DELETE", child)).body, { recordDeleted: true });
+  assert.deepEqual(await rowsOf(child), { child: 0, given_dose: 0 });
+});
+
+test("when both parents leave at the same moment, the record is deleted", async () => {
+  for (let round = 0; round < 5; round++) {
+    const [first, second] = await Promise.all([newParent(), newParent()]);
+    const child = await newChild(first);
+    await second("POST", "/api/invitations/accept", { token: await invite(first, child) });
+    await Promise.all([first("DELETE", child), second("DELETE", child)]);
+    assert.deepEqual(await rowsOf(child), { child: 0, given_dose: 0 });
+  }
+});
+
+async function rowsOf(child: string): Promise<{ child: number; given_dose: number }> {
+  const { rows: [counts] } = await database.pool.query(
+    "SELECT (SELECT count(*)::int FROM child WHERE id = $1) AS child, (SELECT count(*)::int FROM given_dose WHERE child_id = $1) AS given_dose",
+    [child.split("/").at(-1)],
+  );
+  return counts;
+}
+
+test("a parent exports all the data, without a password or a secret", async () => {
+  const send = await newParent();
+  const child = await newChild(send);
+  await send("POST", `${child}/doses`, { doseId: "bcg", date: "2030-01-02", place: "Clinic A", batchNumber: "LOT-7" });
+  await send("POST", `${child}/calendar-link`);
+  const { body, headers } = await send("GET", "/api/export");
+  assert.match(String(headers["content-disposition"]), /attachment; filename="cradlepath-export.json"/);
+  assert.match(body.account.email, /@example\.com$/);
+  assert.equal(body.account.consentVersion, CONSENT.version);
+  assert.deepEqual(body.children, [{
+    id: child.split("/").at(-1), ...BABY, regionalSeries: [], given: [{ doseId: "bcg", date: "2030-01-02", place: "Clinic A", batchNumber: "LOT-7" }],
+  }]);
+  assert.doesNotMatch(JSON.stringify(body), /scrypt|hash|token/i);
+});
+
+test("an account is deleted only with the password, and a shared child stays with the other parent", async () => {
+  const [first, second] = await Promise.all([newParent(), newParent()]);
+  const [own, shared] = [await newChild(first), await newChild(first)];
+  await second("POST", "/api/invitations/accept", { token: await invite(first, shared) });
+  const { email } = (await first("GET", "/api/export")).body.account;
+
+  assert.equal((await first("DELETE", "/api/account", { password: "wrong horse 11" })).status, 401);
+  assert.equal((await first("GET", own)).status, 200);
+  const deleted = await first("DELETE", "/api/account", { password: PASSWORD });
+  assert.equal(deleted.status, 204);
+  assert.match(String(deleted.headers["set-cookie"]), /Max-Age=0/);
+
+  assert.equal((await first("GET", "/api/children")).status, 401);
+  assert.equal((await rowsOf(own)).child, 0);
+  assert.equal((await second("GET", shared)).status, 200);
+  const { rows } = await database.pool.query("SELECT 1 FROM parent WHERE email = $1 UNION ALL SELECT 1 FROM sign_in_attempt WHERE email_hash = sha256($1::text::bytea)", [email]);
+  assert.equal(rows.length, 0);
 });
 
 test("today is the day in Nigeria", async () => {

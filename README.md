@@ -62,7 +62,10 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 - A change is saved only when a plan can be made from the changed record. A date in the future, for example, is refused.
 - A dose that is already on the record is refused. A parent corrects it with a different function, so nothing is replaced by accident.
 - When two parents write at the same moment, one waits for the other.
-- There is no export or delete of a child yet. Do not put real data in it.
+- A parent invites the other parent with a secret that works one time, for 7 days.
+- A parent who removes a child removes it only for that parent. The last parent who does so deletes the record.
+- A parent can export all the data as JSON. To delete the account, the parent gives the password again.
+- The consent text is a draft and nothing sends an email yet. Do not put real data in it.
 
 ## Sign-in
 
@@ -92,6 +95,11 @@ The private link (`/calendar/<secret>.ics`) gives this file to a calendar app, a
 | `PUT` / `DELETE /api/children/:childId/doses/:doseId` | Correct / remove a dose |
 | `GET` / `POST` / `DELETE /api/children/:childId/calendar-link` | See / make / stop the private link |
 | `GET /calendar/:token.ics` | The calendar file, for a calendar app |
+| `DELETE /api/children/:childId` | Remove the child for this parent |
+| `POST /api/children/:childId/invitation` | Make an invitation for the other parent |
+| `POST /api/invitations/accept` | Accept it: `token` |
+| `GET /api/export` | All the data of this parent |
+| `DELETE /api/account` | Delete the account: `password` |
 | `GET /api/health` | Tells if the server and the database work |
 
 - The session is in a cookie that scripts and other websites cannot use. It needs HTTPS, except on your own computer.

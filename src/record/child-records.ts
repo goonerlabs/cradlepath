@@ -155,7 +155,7 @@ async function changeRecord(
 }
 
 /** "to change" locks the child, so that two parents who write at the same moment wait for each other. */
-async function loadChild(client: PoolClient, { parentId, childId }: Access, purpose: "to read" | "to change"): Promise<ChildRecord> {
+export async function loadChild(client: PoolClient, { parentId, childId }: Access, purpose: "to read" | "to change"): Promise<ChildRecord> {
   if (!UUID.test(parentId) || !UUID.test(childId)) throw new ChildNotFound();
   // Dates are read as text, because the driver makes a local time from a date and can move it to another day.
   const { rows: [child] } = await client.query<ChildRow>(
